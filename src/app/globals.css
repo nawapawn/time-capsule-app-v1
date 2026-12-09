@@ -60,44 +60,50 @@ body {
   background-color: #a0a0a0; /* สีเวลาลาก hover */
 }
 
-/* Minimal Lavender Modal Scrollbar (Option A) */
-.mc-modal-scroll {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
+/* Global Minimal Lavender Scrollbar (Vertical & Horizontal) */
+* {
   scrollbar-width: thin;
   scrollbar-color: #C9BDF5 transparent;
 }
 
-.mc-modal-scroll::-webkit-scrollbar {
+*::-webkit-scrollbar {
   width: 4px;
+  height: 4px;
 }
 
-.mc-modal-scroll::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.mc-modal-scroll::-webkit-scrollbar-button {
+*::-webkit-scrollbar-button {
   display: none;
   height: 0;
   width: 0;
 }
 
-.mc-modal-scroll::-webkit-scrollbar-thumb {
+*::-webkit-scrollbar-thumb {
   background: #C9BDF5;
   border-radius: 999px;
 }
 
-.mc-modal-scroll::-webkit-scrollbar-thumb:hover {
+*::-webkit-scrollbar-thumb:hover {
   background: #7657E8;
 }
 
 @media (max-width: 639px) {
-  .mc-modal-scroll {
+  .mc-modal-scroll,
+  .mc-scroll-hide-mobile {
     scrollbar-width: none;
   }
-  .mc-modal-scroll::-webkit-scrollbar {
+  .mc-modal-scroll::-webkit-scrollbar,
+  .mc-scroll-hide-mobile::-webkit-scrollbar {
     display: none;
   }
+}
+
+.mc-modal-scroll {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 @keyframes fade-in {
