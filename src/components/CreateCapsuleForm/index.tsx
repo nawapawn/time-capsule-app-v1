@@ -26,6 +26,7 @@ import { useCapsule } from "@/context/CapsuleContext";
 
 const MAX_MESSAGE_LENGTH = 3000;
 const MAX_IMAGES = 4;
+const DRAFT_KEY = "mc_capsule_draft";
 
 const capsuleSchema = z.object({
   title: z.string().trim().min(1, "Please enter the capsule title.").max(150),
@@ -148,7 +149,51 @@ export default function CreateCapsuleForm({
     };
   }, [editCapsuleId, reset]);
 
+  const titleValue = watch("title") || "";
   const messageValue = watch("content") || "";
+
+  // Hydrate draft from localStorage in Create mode so refresh never loses text
+  useEffect(() => {
+    if (isEditMode) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as {
+        title?: string;
+        content?: string;
+        mood?: string;
+        isPrivate?: boolean;
+        imageSize?: ImageSizeOption;
+      };
+      if (draft.title || draft.content) {
+        reset({ title: draft.title || "", content: draft.content || "" });
+      }
+      if (draft.mood) setMood(draft.mood);
+      if (typeof draft.isPrivate === "boolean") setIsPrivate(draft.isPrivate);
+      if (draft.imageSize) setImageSize(draft.imageSize);
+    } catch {
+      // ignore
+    }
+  }, [isEditMode, reset]);
+
+  // Auto-save draft to localStorage in Create mode
+  useEffect(() => {
+    if (isEditMode) return;
+    try {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          title: titleValue,
+          content: messageValue,
+          mood,
+          isPrivate,
+          imageSize,
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }, [isEditMode, titleValue, messageValue, mood, isPrivate, imageSize]);
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -269,6 +314,11 @@ export default function CreateCapsuleForm({
       }
 
       reset();
+      try {
+        if (!isEditMode) localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
       setMood(moodOptions[0].name);
       setIsPrivate(true);
       setUnlockDate(getDefaultUnlockDate());

@@ -1,8 +1,18 @@
 // src/context/CapsuleContext.tsx
 "use client";
 
-import React, { createContext, useState, useContext, useCallback, ReactNode } from "react";
+import React, {
+  createContext,
+  useState,
+  useContext,
+  useCallback,
+  useEffect,
+  ReactNode,
+} from "react";
 import type { Capsule } from "@/types";
+
+const FEED_CACHE_KEY = "mc_feed_cache";
+const SAVED_CACHE_KEY = "mc_saved_cache";
 
 interface CapsuleContextType {
   feedData: Capsule[];
@@ -16,9 +26,42 @@ interface CapsuleContextType {
 
 const CapsuleContext = createContext<CapsuleContextType | undefined>(undefined);
 
-export const CapsuleProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const CapsuleProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
   const [feedData, setFeedData] = useState<Capsule[]>([]);
   const [savedData, setSavedData] = useState<Capsule[]>([]);
+
+  // Hydrate from localStorage on mount so refresh never loses visible data
+  useEffect(() => {
+    try {
+      const cachedFeed = localStorage.getItem(FEED_CACHE_KEY);
+      if (cachedFeed) setFeedData(JSON.parse(cachedFeed) as Capsule[]);
+      const cachedSaved = localStorage.getItem(SAVED_CACHE_KEY);
+      if (cachedSaved) setSavedData(JSON.parse(cachedSaved) as Capsule[]);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Persist feedData to localStorage
+  useEffect(() => {
+    if (feedData.length === 0) return;
+    try {
+      localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(feedData.slice(0, 30)));
+    } catch {
+      // ignore quota errors
+    }
+  }, [feedData]);
+
+  // Persist savedData to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(SAVED_CACHE_KEY, JSON.stringify(savedData));
+    } catch {
+      // ignore quota errors
+    }
+  }, [savedData]);
 
   const refreshSaved = useCallback(async () => {
     try {
@@ -88,6 +131,7 @@ export const CapsuleProvider: React.FC<{ children: ReactNode }> = ({ children })
 
 export const useCapsule = () => {
   const context = useContext(CapsuleContext);
-  if (!context) throw new Error("useCapsule must be used within CapsuleProvider");
+  if (!context)
+    throw new Error("useCapsule must be used within CapsuleProvider");
   return context;
 };

@@ -3,8 +3,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { User, Mail, Tag, Save, X, Upload, Loader2 } from "lucide-react";
+import { User, Mail, Tag, Save, X, Upload, Loader2, Crop } from "lucide-react";
 import Avatar from "@/components/Avatar";
+import AvatarCropper from "@/components/AvatarCropper";
 import { useAuth } from "@/context/AuthContext";
 import toast, { Toaster } from "react-hot-toast";
 
@@ -15,6 +16,7 @@ export default function EditProfilePage() {
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [cropSource, setCropSource] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -28,13 +30,14 @@ export default function EditProfilePage() {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 1024 * 1024) {
-      toast.error("Avatar image must be smaller than 1 MB.");
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Avatar image must be smaller than 10 MB.");
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => setAvatarUrl(String(reader.result || ""));
+    reader.onload = () => setCropSource(String(reader.result || ""));
     reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -96,17 +99,41 @@ export default function EditProfilePage() {
             <Avatar name={name || user.name} size={112} avatarUrl={avatarUrl} />
           </div>
 
-          <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black transition">
-            <Upload className="w-3.5 h-3.5" />
-            Upload Avatar
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleAvatarChange}
-            />
-          </label>
+          <div className="flex items-center gap-2">
+            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black transition">
+              <Upload className="w-3.5 h-3.5" />
+              Upload Avatar
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+            </label>
+
+            {avatarUrl && (
+              <button
+                type="button"
+                onClick={() => setCropSource(avatarUrl)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E9E7F2] bg-[#F1EDFF] text-[#7657E8] text-xs font-semibold hover:bg-[#E5DDFF] transition"
+              >
+                <Crop className="w-3.5 h-3.5" />
+                Crop
+              </button>
+            )}
+          </div>
         </div>
+
+        {cropSource && (
+          <AvatarCropper
+            imageSrc={cropSource}
+            onCancel={() => setCropSource(null)}
+            onCropComplete={(cropped) => {
+              setAvatarUrl(cropped);
+              setCropSource(null);
+            }}
+          />
+        )}
 
         <div>
           <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1.5">

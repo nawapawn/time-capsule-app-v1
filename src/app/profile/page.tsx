@@ -39,17 +39,34 @@ export default function ProfilePage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [nextCountdown, setNextCountdown] = useState("");
 
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("mc_my_capsules_cache");
+      if (cached) {
+        setCapsules(JSON.parse(cached) as Capsule[]);
+        setLoadingCapsules(false);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const loadMyCapsules = useCallback(async () => {
     if (!user) {
       setLoadingCapsules(false);
       return;
     }
-    setLoadingCapsules(true);
     try {
       const res = await fetch("/api/capsules/mine", { cache: "no-store" });
       if (res.ok) {
         const json = (await res.json()) as { data: Capsule[] };
-        setCapsules(json.data || []);
+        const nextList = json.data || [];
+        setCapsules(nextList);
+        try {
+          localStorage.setItem("mc_my_capsules_cache", JSON.stringify(nextList));
+        } catch {
+          // ignore
+        }
       }
     } catch (err) {
       console.error("Failed to load profile capsules:", err);
