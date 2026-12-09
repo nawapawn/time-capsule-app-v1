@@ -33,7 +33,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
-import { FEATURES, GUIDE_STEPS, FAQS } from "@/components/Landing/landingData";
+import {
+  LANDING_FEATURES as FEATURES,
+  LANDING_GUIDE_STEPS as GUIDE_STEPS,
+  LANDING_FAQS as FAQS,
+} from "@/data/landingContent";
 
 export default function ProductLandingPage() {
   const { user } = useAuth();
