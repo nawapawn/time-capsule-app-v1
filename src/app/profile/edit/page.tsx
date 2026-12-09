@@ -1,178 +1,171 @@
 // src/app/profile/edit/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react"; // 💡 useState สำหรับ local state, useEffect สำหรับ cleanup
-import { useRouter } from "next/navigation"; // สำหรับ redirect หน้าอื่น
-import { Upload, User, Mail, Tag, Save, X } from "lucide-react"; // icons
-import Avatar from "@/components/Avatar"; // component avatar
-import CosmicToast from "@/components/CosmicToast"; // toast popup
-import { useProfileStore, UserProfile } from "@/store/profileStore"; // store สำหรับ profile
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { User, Mail, Tag, Save, X, Upload, Loader2 } from "lucide-react";
+import Avatar from "@/components/Avatar";
+import { useAuth } from "@/context/AuthContext";
+import toast, { Toaster } from "react-hot-toast";
 
-export default function ProfileEditPage() {
+export default function EditProfilePage() {
   const router = useRouter();
-  const { profile, updateProfile } = useProfileStore(); // ดึง profile จาก store
-  const [localProfile, setLocalProfile] = useState<UserProfile>(profile); // state สำหรับ edit
-  const [showToast, setShowToast] = useState(false); // toast popup state
-  const [tempAvatarUrl, setTempAvatarUrl] = useState<string | null>(null); // 💡 เก็บ URL ชั่วคราวของ avatar
+  const { user, loading: authLoading, refreshUser } = useAuth();
 
-  // ==============================
-  // Cleanup URL เก่าของ avatar
-  // ==============================
+  const [name, setName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
-    // ถ้ามี URL ชั่วคราวเก่า และมันไม่ใช่ avatar ใหม่ ให้ล้าง
-    if (tempAvatarUrl && tempAvatarUrl !== localProfile.avatarUrl) {
-      URL.revokeObjectURL(tempAvatarUrl);
-      setTempAvatarUrl(null);
+    if (user) {
+      setName(user.name);
+      setTagline(user.tagline || "");
+      setAvatarUrl(user.avatarUrl || "");
     }
-  }, [localProfile.avatarUrl, tempAvatarUrl]);
+  }, [user]);
 
-  // cleanup เมื่อ component ถูก unmount
-  useEffect(() => {
-    return () => {
-      if (tempAvatarUrl) URL.revokeObjectURL(tempAvatarUrl);
-    };
-  }, [tempAvatarUrl]);
-
-  // ==============================
-  // ฟังก์ชัน handle input change
-  // ==============================
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setLocalProfile((prev) => ({ ...prev, [name]: value })); // update field ตาม name
-  };
-
-  // ==============================
-  // ฟังก์ชัน handle avatar upload
-  // ==============================
-  const handleAvatarChange: React.ChangeEventHandler<HTMLInputElement> = (
-    e
-  ) => {
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    const newAvatarUrl = URL.createObjectURL(file); // 💡 สร้าง object URL ชั่วคราว
-    setLocalProfile((prev) => ({ ...prev, avatarUrl: newAvatarUrl })); // update avatar ใน form
-    setTempAvatarUrl(newAvatarUrl); // เก็บ URL ใหม่เพื่อ cleanup รอบต่อไป
+    if (file.size > 1024 * 1024) {
+      toast.error("Avatar image must be smaller than 1 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setAvatarUrl(String(reader.result || ""));
+    reader.readAsDataURL(file);
   };
 
-  // ==============================
-  // ฟังก์ชัน submit form
-  // ==============================
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile(localProfile); // ✅ update store
-    setShowToast(true); // แสดง toast
+    if (!name.trim()) {
+      toast.error("Username cannot be empty.");
+      return;
+    }
 
-    // redirect หลัง 1.5 วินาที
-    setTimeout(() => router.push("/profile"), 1500);
+    setSaving(true);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          tagline: tagline.trim(),
+          avatarUrl,
+        }),
+      });
 
-    // 💡 หมายเหตุ: ถ้าใช้ Object URL จริงต้องอัปโหลดไป server ก่อน
-    // และเอา URL ของ server มา update แทน
+      if (!res.ok) {
+        const err = (await res.json()) as { error?: string };
+        throw new Error(err.error || "Failed to update profile");
+      }
+
+      await refreshUser();
+      toast.success("Profile updated!");
+      router.push("/profile");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Update failed");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // ==============================
-  // ฟังก์ชัน cancel
-  // ==============================
-  const handleCancel = () => router.push("/profile");
+  if (authLoading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-gray-400">Loading...</p>
+      </main>
+    );
+  }
 
-  // ==============================
-  // JSX
-  // ==============================
+  if (!user) {
+    router.push("/login");
+    return null;
+  }
+
   return (
-    <main className="min-h-screen bg-white px-6 py-8">
-      {/* Toast */}
-      {showToast && (
-        <CosmicToast
-          message="Profile Updated!"
-          type="success"
-          duration={1500}
-          onClose={() => setShowToast(false)}
-        />
-      )}
-
+    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 pt-20 pb-12">
+      <Toaster position="top-center" />
       <form
         onSubmit={handleSubmit}
-        className="max-w-xl mx-auto p-8 rounded-3xl bg-gray-50 border border-gray-200 shadow-xl space-y-6"
+        className="w-full max-w-md bg-white rounded-3xl shadow-lg border border-gray-100 p-8 space-y-5"
       >
-        {/* Avatar Upload */}
-        <div className="flex flex-col items-center">
-          <Avatar
-            name={localProfile.name}
-            size={96}
-            avatarUrl={localProfile.avatarUrl}
-          />
-          <label className="mt-4 px-4 py-2 text-sm font-semibold rounded-lg text-white bg-gray-900 cursor-pointer hover:bg-black transition flex items-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-28 h-28 rounded-full overflow-hidden border border-gray-200 flex items-center justify-center bg-gray-50">
+            <Avatar name={name || user.name} size={112} avatarUrl={avatarUrl} />
+          </div>
+
+          <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black transition">
+            <Upload className="w-3.5 h-3.5" />
+            Upload Avatar
             <input
               type="file"
-              className="hidden"
               accept="image/*"
+              className="hidden"
               onChange={handleAvatarChange}
             />
-            <Upload size={16} className="mr-2" /> Upload Avatar
           </label>
         </div>
 
-        {/* Username */}
         <div>
-          <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
-            <User size={16} className="mr-2" /> Username
+          <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1.5">
+            <User className="w-3.5 h-3.5" /> Username
           </label>
           <input
-            title="Name"
             type="text"
-            name="name"
-            value={localProfile.name}
-            onChange={handleChange}
-            className="w-full p-3 rounded-lg border border-gray-300"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-400 text-sm"
           />
         </div>
 
-        {/* Email */}
         <div>
-          <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
-            <Mail size={16} className="mr-2" /> Email
+          <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1.5">
+            <Mail className="w-3.5 h-3.5" /> Email (Google Account)
           </label>
           <input
-            title="Email"
             type="email"
-            name="email"
-            value={localProfile.email}
-            onChange={handleChange}
-            className="w-full p-3 rounded-lg border border-gray-300"
+            value={user.email}
+            disabled
+            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-500 text-sm cursor-not-allowed"
           />
         </div>
 
-        {/* Tagline */}
         <div>
-          <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
-            <Tag size={16} className="mr-2" /> Bio / Tagline
+          <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1.5">
+            <Tag className="w-3.5 h-3.5" /> Bio / Tagline
           </label>
           <textarea
-            title="Bio"
-            name="tagline"
-            value={localProfile.tagline}
-            onChange={handleChange}
             rows={3}
-            className="w-full p-3 rounded-lg border border-gray-300"
+            value={tagline}
+            onChange={(e) => setTagline(e.target.value)}
+            maxLength={200}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-400 text-sm resize-none"
           />
         </div>
 
-        {/* Buttons */}
-        <div className="flex justify-between mt-4">
+        <div className="flex items-center justify-between pt-2">
           <button
             type="button"
-            onClick={handleCancel}
-            className="px-6 py-3 bg-white border rounded-xl"
+            onClick={() => router.push("/profile")}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
           >
-            <X size={20} className="inline mr-2" /> Cancel
+            <X className="w-4 h-4" /> Cancel
           </button>
+
           <button
             type="submit"
-            className="px-6 py-3 bg-gray-900 text-white rounded-xl"
+            disabled={saving}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-black transition disabled:opacity-50"
           >
-            <Save size={20} className="inline mr-2" /> Save
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+            Save
           </button>
         </div>
       </form>

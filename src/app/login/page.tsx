@@ -1,197 +1,151 @@
 // src/app/login/page.tsx
-"use client"; // บอก Next.js ว่าเป็น Client Component ใช้งาน useState, event handler ได้
+"use client";
 
-import React from "react";
-import Image from "next/image"; // ใช้ next/image สำหรับ optimized image
+import React, { Suspense, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 
-// ==========================
-// Mock Session & Helpers
-// ==========================
-const MOCK_USER_SESSION_KEY = "mockAppUserId"; // key สำหรับเก็บ mock user ใน localStorage
-const generateMockUserId = (type: "google" | "apple") =>
-  `${type}-${Math.random().toString(36).substring(2, 9)}-${Date.now()}`; 
-// สร้าง mock user id แบบสุ่ม
+const ERROR_MESSAGES: Record<string, string> = {
+  oauth_not_configured:
+    "Google OAuth is not configured yet. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your environment.",
+  google_cancelled: "Google sign-in was cancelled. Please try again.",
+  invalid_state: "Security verification failed. Please try signing in again.",
+  oauth_failed: "Unable to complete Google sign-in. Please try again.",
+};
 
-// Logo URLs
-const GOOGLE_LOGO_URL = "https://img.icons8.com/color/512/google-logo.png";
-const APPLE_LOGO_URL = "https://img.icons8.com/ios11/200/FFFFFF/mac-os.png";
+function LoginContent() {
+  const searchParams = useSearchParams();
+  const errorKey = searchParams.get("error");
+  const [loading, setLoading] = useState(false);
 
-// ==========================
-// LoginPage Component
-// ==========================
-export default function LoginPage() {
-  const [loading, setLoading] = React.useState(false); // state loader
-  const [error, setError] = React.useState<string | null>(null); // state สำหรับ error
+  const errorMessage = errorKey
+    ? ERROR_MESSAGES[errorKey] || "Authentication failed. Please try again."
+    : null;
 
-  // ==========================
-  // ฟังก์ชัน Mock Sign In
-  // ==========================
-  const handleSignIn = (type: "google" | "apple") => {
+  const handleGoogleSignIn = () => {
     setLoading(true);
-    setError(null);
-    try {
-      // สร้าง user id ใหม่
-      const newUserId = generateMockUserId(type);
-      // เก็บลง localStorage
-      localStorage.setItem(MOCK_USER_SESSION_KEY, newUserId);
-      // redirect ไปหน้า /home
-      window.location.href = "/home";
-    } catch (e) {
-      console.error("Sign In error:", e);
-      setError("Sign In Failed: Could not save session data.");
-    } finally {
-      setLoading(false); // ปิด loader
-    }
+    window.location.href = "/api/auth/google";
   };
 
-  // ==========================
-  // ฟังก์ชันสร้าง class สำหรับปุ่ม
-  // ==========================
-  const buttonClass = (bgColor: string, textColor: string, borderColor = "") =>
-    `w-full py-3 px-4 font-semibold rounded-xl transition duration-300 transform hover:scale-[1.01]
-     focus:outline-none focus:ring-4 ${bgColor} focus:ring-opacity-70 flex items-center justify-center space-x-3
-     disabled:opacity-50 disabled:cursor-not-allowed text-base shadow-md hover:shadow-lg ${textColor} ${borderColor}`;
-
-  // Background gradient แบบ custom
-  const customBgClasses =
-    "bg-white bg-[radial-gradient(at_83%_91%,_#E0E0FF_0px,_transparent_50%),radial-gradient(at_31%_0%,_#FFF2F5_0px,_transparent_50%)]";
-
-  // ==========================
-  // Layout
-  // ==========================
   return (
-    <div
-      className={`min-h-screen flex flex-col md:grid md:grid-cols-2 font-sans ${customBgClasses}`}
-    >
-      {/* ============================= */}
-      {/* Left Panel (Desktop Only)     */}
-      {/* ============================= */}
-      <div className="hidden md:flex flex-col justify-center p-8 md:p-16 lg:p-24 text-gray-900">
-        <div className="max-w-xl text-center md:text-left">
-          {/* Animated & Lazy Loaded Logo */}
+    <div className="min-h-screen flex flex-col md:grid md:grid-cols-2 font-sans bg-white bg-[radial-gradient(at_83%_91%,_#E0E0FF_0px,_transparent_50%),radial-gradient(at_31%_0%,_#FFF2F5_0px,_transparent_50%)]">
+      {/* Left Panel (Desktop) */}
+      <div className="hidden md:flex flex-col justify-between p-12 lg:p-20 text-gray-900">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Link>
+        </div>
+
+        <div className="max-w-xl">
           <Image
             src="/export-removebg-preview.png"
             alt="Memory Capsule Logo"
-            width={120}
-            height={120}
-            className="mx-auto md:mx-0 mb-6 animate-float"
-            loading="lazy" // lazy load image
+            width={110}
+            height={110}
+            className="mb-6 animate-float"
+            priority
           />
           <h1 className="text-5xl font-extrabold mb-4 tracking-tight text-gray-900">
             Memory Capsule
           </h1>
-          <p className="text-xl text-gray-700">
-            Sign in with Google & Apple. Countdown to open your capsule and discover moments worth waiting for. Share the excitement with a community feed and enjoy a new experience together.
+          <p className="text-xl text-gray-700 leading-relaxed">
+            Sign in with your Google account to seal time-locked memories,
+            track your Time-Warp Timeline, and share moments worth waiting for
+            with the community.
           </p>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm text-gray-500">
+          <ShieldCheck className="w-4 h-4 text-violet-600" />
+          <span>Secured with Google OAuth 2.0 & Cloudflare D1</span>
         </div>
       </div>
 
-      {/* ============================= */}
-      {/* Right Panel (Sign In Form)    */}
-      {/* ============================= */}
-      <div className="flex flex-col md:justify-center items-center flex-grow p-6 sm:p-12">
-        <div className="w-full max-w-sm md:max-w-md">
-          {/* Mobile Logo + Title Section */}
-          <div className="md:hidden flex flex-col justify-start items-center mt-0 mb-4 p-4">
+      {/* Right Panel (Sign In Card) */}
+      <div className="flex flex-col justify-center items-center flex-grow p-6 sm:p-12">
+        <div className="w-full max-w-md">
+          {/* Mobile Header */}
+          <div className="md:hidden flex flex-col items-center mb-6 text-center">
+            <Link
+              href="/"
+              className="self-start inline-flex items-center gap-1.5 text-sm text-gray-600 mb-6"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Home
+            </Link>
             <Image
               src="/export-removebg-preview.png"
               alt="Memory Capsule Logo"
-              width={80}
-              height={80}
-              className="w-20 h-20 mb-2 animate-float"
-              loading="lazy"
+              width={76}
+              height={76}
+              className="mb-3 animate-float"
+              priority
             />
-            <h1 className="text-3xl font-extrabold mb-2 tracking-tight text-gray-900">
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
               Memory Capsule
             </h1>
-            <p className="text-md text-gray-600 text-center">
-              Sign in with Google & Apple. Countdown to open your capsule and discover moments worth waiting for. Share the excitement with a community feed and enjoy a new experience together.
+            <p className="text-sm text-gray-600 mt-2 max-w-xs">
+              Countdown to open your capsule and discover moments worth waiting for.
             </p>
           </div>
 
-          {/* Sign In Card */}
-          <div className="p-6 sm:p-10 rounded-3xl w-full bg-transparent md:bg-white md:shadow-[0_15px_30px_-5px_rgba(0,0,0,0.2)] md:border md:border-gray-100">
-            <div className="text-center mb-6 md:mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mt-0 md:mt-0">Sign In</h2>
+          <div className="p-8 sm:p-10 rounded-3xl w-full bg-white shadow-[0_20px_40px_-15px_rgba(15,23,42,0.12)] border border-gray-100">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-gray-900">Sign In</h2>
+              <p className="text-gray-500 mt-2 text-sm">
+                Continue with your Google account to access your capsules
+              </p>
             </div>
 
-            <p className="text-center text-gray-500 mb-6">
-              Please sign in with a trusted account (Google or Apple)
-            </p>
-
-            {/* ============================= */}
-            {/* Google Sign In Button         */}
-            {/* ============================= */}
             <button
-              onClick={() => handleSignIn("google")}
+              type="button"
+              onClick={handleGoogleSignIn}
               disabled={loading}
-              className={buttonClass(
-                "bg-white",
-                "text-gray-700",
-                "border border-gray-300 hover:bg-gray-50 focus:ring-gray-200"
-              )}
+              className="w-full py-3.5 px-5 font-semibold rounded-xl transition duration-200 transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-violet-200 flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed text-base bg-white text-gray-800 border border-gray-300 hover:bg-gray-50 shadow-sm hover:shadow-md"
             >
-              <Image
-                src={GOOGLE_LOGO_URL}
-                alt="Google Logo"
-                width={20}
-                height={20}
-              />
-              Sign in with Google
-              {loading && (
-                <span className="ml-2 animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-700"></span>
-              )}
+              {/* Inline Google G SVG */}
+              <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                />
+              </svg>
+              <span>{loading ? "Redirecting to Google..." : "Continue with Google"}</span>
             </button>
 
-            {/* Divider */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-3 bg-white text-gray-500 font-medium">
-                  OR
-                </span>
-              </div>
-            </div>
-
-            {/* ============================= */}
-            {/* Apple Sign In Button          */}
-            {/* ============================= */}
-            <button
-              onClick={() => handleSignIn("apple")}
-              disabled={loading}
-              className={buttonClass(
-                "bg-black",
-                "text-white",
-                "focus:ring-gray-400 hover:bg-gray-700"
-              )}
-            >
-              <Image
-                src={APPLE_LOGO_URL}
-                alt="Apple Logo"
-                width={20}
-                height={20}
-              />
-              Sign in with Apple
-              {loading && (
-                <span className="ml-2 animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white"></span>
-              )}
-            </button>
-
-            {/* Error Message */}
-            {error && (
-              <div className="mt-6 p-3 bg-red-100 border border-red-400 rounded-xl">
-                <p className="text-red-700 text-sm font-medium">{error}</p>
+            {errorMessage && (
+              <div className="mt-6 p-3.5 bg-red-50 border border-red-200 rounded-xl">
+                <p className="text-red-700 text-sm font-medium">{errorMessage}</p>
               </div>
             )}
+
+            <p className="mt-6 text-center text-xs text-gray-400">
+              Only Google Sign-In is supported. Your private capsules remain
+              strictly locked until their scheduled unlock date.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* ============================= */}
-      {/* Animation Keyframes Tailwind */}
-      {/* ============================= */}
       <style jsx>{`
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
@@ -202,5 +156,13 @@ export default function LoginPage() {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

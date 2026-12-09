@@ -1,12 +1,16 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+initOpenNextCloudflareForDev();
+
+const nextConfig: NextConfig = {
   images: {
+    unoptimized: true,
     remotePatterns: [
-      { protocol: 'https', hostname: 'i.pravatar.cc', port: '', pathname: '/**' },
-      { protocol: 'https', hostname: 'picsum.photos', port: '', pathname: '/**' },
-      { protocol: 'https', hostname: 'img.icons8.com', port: '', pathname: '/**' }, // ✅ เพิ่มตรงนี้
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
+      { protocol: "https", hostname: "googleusercontent.com", pathname: "/**" },
     ],
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;

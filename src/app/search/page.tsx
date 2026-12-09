@@ -1,153 +1,112 @@
-// Search Page
+// src/app/search/page.tsx
 "use client";
-import React, { useState, useEffect, RefObject } from "react";
-import FeedCapsuleCard from "@/components/Home/FeedCapsuleCard"; // Card component ของแต่ละ Capsule
-import { CapsuleType, moodOptions } from "@/utils/capsuleUtils"; // Type และ mood options
-import { posts } from "@/data/posts"; // ข้อมูล mock posts
-import ShareButton from "@/components/Home/ShareButton"; // ปุ่มแชร์ Capsule
-import { useCapsule } from "@/context/CapsuleContext"; // Context สำหรับ bookmark / saved
-import { motion } from "framer-motion"; // Animation
 
-// Interface สำหรับ fetch random user
-interface RandomUser {
-  name: { first: string; last: string };
-  picture: { large: string };
-  login: { uuid: string };
-}
+import React, { useState, useEffect } from "react";
+import FeedCapsuleCard from "@/components/Home/FeedCapsuleCard";
+import ShareButton from "@/components/Home/ShareButton";
+import { useCapsule } from "@/context/CapsuleContext";
+import type { Capsule } from "@/types";
+import { motion } from "framer-motion";
+import { Search } from "lucide-react";
+import { Toaster } from "react-hot-toast";
 
-const SearchPage: React.FC = () => {
-  const { toggleBookmark, isBookmarked } = useCapsule(); // hook ของ CapsuleContext
-  const [query, setQuery] = useState(""); // คำค้นหา
-  const [results, setResults] = useState<CapsuleType[]>([]); // array ของ Capsule หลัง fetch
-  const [loading, setLoading] = useState(false); // loading state
-  const [shareCapsule, setShareCapsule] = useState<CapsuleType | null>(null); // capsule ที่จะแชร์
-  const [shareAnchor, setShareAnchor] =
-    useState<RefObject<HTMLButtonElement | null> | null>(null); // ref ของปุ่มแชร์
+export default function SearchPage() {
+  const { toggleBookmark } = useCapsule();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Capsule[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [shareCapsuleId, setShareCapsuleId] = useState<string | null>(null);
 
-  // 🔹 useEffect สำหรับ fetch ข้อมูล
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true); // เริ่ม loading
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
       try {
-        // fetch user mock จาก randomuser.me
-        const usersRes = await fetch(
-          `https://randomuser.me/api/?results=${posts.length}&inc=name,picture,login`
-        );
-        const usersData = await usersRes.json();
-        const users: RandomUser[] = usersData.results;
-
-        // map posts + users → สร้าง CapsuleType[]
-        const capsules: CapsuleType[] = posts.map((title, i) => {
-          const user = users[i];
-          const mood = moodOptions[i % moodOptions.length]; // mood แบบวนลูป
-          const capsuleId = (
-            parseInt(user.login.uuid.replace(/-/g, ""), 16) % 1000000
-          ).toString(); // แปลง UUID เป็น number string สำหรับ id
-
-          return {
-            id: capsuleId, // id ของ capsule
-            title, // title จาก posts
-            content: `This is a content for ${title}`, // placeholder content
-            creator: `${user.name.first} ${user.name.last}`, // creator จาก random user
-            creatorAvatar: user.picture.large, // avatar ของ creator
-            imageSrc: `https://picsum.photos/seed/${i}/400/600`, // placeholder image
-            mood, // mood
-            targetDate: new Date(Date.now() + (i + 1) * 86400000), // target date +1 วันต่อ index
-            views: Math.floor(Math.random() * 5000) + 100, // views แบบ random
-            bookmarked: false, // default ไม่ bookmarked
-          };
+        const params = new URLSearchParams({ limit: "30" });
+        if (query.trim()) params.set("q", query.trim());
+        const res = await fetch(`/api/capsules?${params.toString()}`, {
+          signal: controller.signal,
+          cache: "no-store",
         });
-
-        setResults(capsules); // save results ใน state
+        if (res.ok) {
+          const json = (await res.json()) as { data: Capsule[] };
+          setResults(json.data || []);
+        }
       } catch (err) {
-        console.error(err);
+        if ((err as Error).name !== "AbortError") {
+          console.error("Search error:", err);
+        }
+      } finally {
+        setLoading(false);
       }
-      setLoading(false); // จบ loading
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
     };
+  }, [query]);
 
-    fetchData(); // เรียก fetch data
-  }, []);
-
-  // 🔹 Filter results ตาม query
-  const filteredResults = results.filter(
-    (c) =>
-      c.title.toLowerCase().startsWith(query.toLowerCase()) || // title match
-      c.creator.toLowerCase().startsWith(query.toLowerCase()) // creator match
-  );
-
-  // 🔹 Handle share capsule
-  const handleShare = (
-    capsule: CapsuleType,
-    ref: RefObject<HTMLButtonElement | null>
-  ) => {
-    setShareCapsule(capsule);
-    setShareAnchor(ref);
+  const handleBookmark = async (capsule: Capsule) => {
+    await toggleBookmark(capsule);
+    setResults((prev) =>
+      prev.map((c) =>
+        c.id === capsule.id ? { ...c, bookmarked: !c.bookmarked } : c
+      )
+    );
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-neutral-900 p-4 pt-20 flex flex-col items-center transition-colors">
-      {/* Page Title */}
-      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-900 dark:text-gray-100 transition-colors">
+    <div className="min-h-screen bg-gray-50 p-4 pt-20 md:pl-24 pb-20 flex flex-col items-center">
+      <Toaster position="top-center" />
+      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-900">
         Search Capsules
       </h1>
 
-      {/* 🔹 Search Input */}
-      <div className="w-full max-w-xl mb-6">
+      <div className="w-full max-w-xl mb-8 relative">
+        <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by title or creator..."
-          className="w-full p-3 rounded-xl border border-gray-300 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-neutral-800 dark:text-neutral-100 transition-colors"
+          placeholder="Search by title, creator, or mood..."
+          className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm"
         />
       </div>
 
-      {/* 🔹 Loading Indicator */}
       {loading && (
-        <p className="text-gray-500 dark:text-gray-400 mb-4 transition-colors">
-          Loading...
-        </p>
+        <p className="text-gray-500 text-sm mb-4">Searching capsules...</p>
       )}
 
-      {/* 🔹 Capsule Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 w-full max-w-6xl">
-        {filteredResults.length > 0
-          ? filteredResults.map((c) => {
-              const shareRef = React.createRef<HTMLButtonElement | null>(); // ref สำหรับปุ่มแชร์
-              return (
-                <motion.div
-                  key={c.id}
-                  whileHover={{ scale: 1.03, y: -5 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                >
-                  {/* 🔹 Capsule Card */}
-                  <FeedCapsuleCard
-                    capsule={{ ...c, bookmarked: isBookmarked(Number(c.id)) }} // เช็ค bookmarked จาก context
-                    onBookmark={() => toggleBookmark(c)} // toggle bookmark
-                    onShare={handleShare} // แชร์ capsule
-                    shareRef={shareRef} // ref ของปุ่ม share
-                    size="large"
-                  />
-                </motion.div>
-              );
-            })
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+        {results.length > 0
+          ? results.map((c) => (
+              <motion.div
+                key={c.id}
+                whileHover={{ y: -4 }}
+                transition={{ type: "spring", stiffness: 300, damping: 22 }}
+              >
+                <FeedCapsuleCard
+                  capsule={c}
+                  onBookmark={handleBookmark}
+                  onShare={(cap) => setShareCapsuleId(cap.id)}
+                  size="large"
+                />
+              </motion.div>
+            ))
           : !loading && (
-              <p className="text-center text-gray-400 dark:text-gray-500 col-span-full transition-colors">
-                No results found.
+              <p className="text-center text-gray-400 col-span-full py-12">
+                No public capsules found.
               </p>
             )}
       </div>
 
-      {/* 🔹 Share Button Modal */}
-      {shareCapsule && shareAnchor && (
+      {shareCapsuleId && (
         <ShareButton
-          capsuleId={Number(shareCapsule.id)}
-          shareRef={shareAnchor}
+          capsuleId={shareCapsuleId}
+          onDone={() => setShareCapsuleId(null)}
         />
       )}
     </div>
   );
-};
-
-export default SearchPage;
+}

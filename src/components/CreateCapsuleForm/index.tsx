@@ -1,6 +1,4 @@
-// create capsule form component
-
-// ใช้ client-side React
+// src/components/CreateCapsuleForm/index.tsx
 "use client";
 
 import React, { useState, useCallback } from "react";
@@ -8,140 +6,160 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import toast, { Toaster } from "react-hot-toast";
-import { Loader2, Send, Image as ImgIcon, Trash2 } from "lucide-react";
-import CapsuleToolbar from "./CapsuleToolbar"; // toggle private/public
-import { CapsuleType, moodOptions } from "@/utils/capsuleUtils"; // type และ mood data
-import Image from "next/image"; // preview image
-import { motion, AnimatePresence } from "framer-motion"; // animation
-import { useDropzone } from "react-dropzone"; // drag & drop image
+import { Loader2, Send, Image as ImgIcon, Trash2, X } from "lucide-react";
+import CapsuleToolbar from "./CapsuleToolbar";
+import { moodOptions, type Capsule } from "@/types";
+import { motion, AnimatePresence } from "framer-motion";
+import { useDropzone } from "react-dropzone";
+import { useCapsule } from "@/context/CapsuleContext";
 
-// -----------------------------------
-// Schema validation ด้วย Zod
-// -----------------------------------
 const capsuleSchema = z.object({
-  title: z.string().nonempty("Please enter the capsule title."), // title ห้ามว่าง
-  content: z.string().nonempty("Please write a message to your future self."), // content ห้ามว่าง
-  openDate: z.string().refine(
-    (val) => typeof window === "undefined" || new Date(val) > new Date(),
-    "The date and time must be in the future." // ต้องเป็นอนาคต
-  ),
+  title: z.string().trim().min(1, "Please enter the capsule title."),
+  content: z
+    .string()
+    .trim()
+    .min(1, "Please write a message to your future self."),
+  openDate: z
+    .string()
+    .min(1, "Please select an unlock date and time.")
+    .refine(
+      (val) => typeof window === "undefined" || new Date(val) > new Date(),
+      "The unlock date and time must be in the future."
+    ),
 });
 
-type CapsuleFormValues = z.infer<typeof capsuleSchema>; // type จาก schema
+type CapsuleFormValues = z.infer<typeof capsuleSchema>;
 
-// -----------------------------------
-// Props ของ component
-// -----------------------------------
 interface CreateCapsuleFormProps {
-  onCreate?: (capsule: CapsuleType) => void; // callback เมื่อสร้าง capsule สำเร็จ
-  onClose?: () => void; // callback ปิด modal
+  onCreate?: (capsule: Capsule) => void;
+  onClose?: () => void;
 }
 
-// -----------------------------------
-// Main component
-// -----------------------------------
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function CreateCapsuleForm({
   onCreate,
   onClose,
 }: CreateCapsuleFormProps) {
-  // states
-  const [isPrivate, setIsPrivate] = useState(true); // private/public
-  const [mood, setMood] = useState<string>(moodOptions[0].name); // mood
-  const [imageFile, setImageFile] = useState<File | null>(null); // image preview
-  const [isLoading, setIsLoading] = useState(false); // loading submit
+  const { setFeedData } = useCapsule();
+  const [isPrivate, setIsPrivate] = useState(true);
+  const [mood, setMood] = useState<string>(moodOptions[0].name);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // react-hook-form
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm<CapsuleFormValues>({
-    resolver: zodResolver(capsuleSchema), // validate ด้วย zod
+    resolver: zodResolver(capsuleSchema),
   });
 
-  // -----------------------------------
-  // Image Dropzone
-  // -----------------------------------
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) setImageFile(acceptedFiles[0]);
+    if (acceptedFiles.length > 0) {
+      const file = acceptedFiles[0];
+      if (file.size > 1.5 * 1024 * 1024) {
+        toast.error("Image must be smaller than 1.5 MB.");
+        return;
+      }
+      setImageFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+    }
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { "image/*": [] },
-    multiple: false, // เอาได้แค่ 1 file
+    multiple: false,
   });
 
-  // -----------------------------------
-  // Submit form
-  // -----------------------------------
-  const onSubmit = (data: CapsuleFormValues) => {
+  const onSubmit = async (data: CapsuleFormValues) => {
     setIsLoading(true);
+    try {
+      const imageUrl = imageFile ? await fileToDataUrl(imageFile) : "";
 
-    setTimeout(() => {
-      // หา mood object
-      const moodObject =
-        moodOptions.find((m) => m.name === mood) || moodOptions[0];
+      const res = await fetch("/api/capsules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: data.title,
+          content: data.content,
+          mood,
+          visibility: isPrivate ? "private" : "public",
+          unlockAt: new Date(data.openDate).toISOString(),
+          imageUrl,
+        }),
+      });
 
-      // สร้าง image preview ถ้าไม่เลือก ใช้ random picsum
-      const imageSrc = imageFile
-        ? URL.createObjectURL(imageFile)
-        : `https://picsum.photos/seed/${Date.now()}/600/400`;
+      if (res.status === 401) {
+        toast.error("Please sign in with Google first.");
+        window.location.href = "/login";
+        return;
+      }
 
-      // สร้าง capsule object
-      const newCapsule: CapsuleType = {
-        id: Date.now().toString(),
-        title: data.title,
-        content: data.content,
-        creator: "Astronaut",
-        creatorAvatar: "/export-removebg-preview.png", // ใช้ path จาก public โดยตรง
-        imageSrc,
-        mood: moodObject,
-        targetDate: new Date(data.openDate),
-        unlockAt: new Date(data.openDate), // กำหนดเวลาเปิด
-        visibility: isPrivate ? "private" : "public",
-        views: 0,
-        bookmarked: false,
-        isPrivate,
-      };
+      const json = (await res.json()) as { capsule?: Capsule; error?: string };
+      if (!res.ok || !json.capsule) {
+        throw new Error(json.error || "Failed to create capsule");
+      }
 
-      onCreate?.(newCapsule); // ส่งกลับไป parent
-      toast.success("Your Time Capsule has been created!"); // toast success
+      if (json.capsule.visibility === "public") {
+        setFeedData((prev) => [json.capsule!, ...prev]);
+      }
 
-      // reset form
+      onCreate?.(json.capsule);
+      toast.success("Your Time Capsule has been sealed!");
+
       reset();
       setMood(moodOptions[0].name);
       setIsPrivate(true);
       setImageFile(null);
+      setPreviewUrl(null);
+      onClose?.();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to create capsule";
+      toast.error(msg);
+    } finally {
       setIsLoading(false);
-      onClose?.(); // ปิด modal
-    }, 1000);
+    }
   };
 
-  // -----------------------------------
-  // JSX
-  // -----------------------------------
   return (
     <AnimatePresence>
-      {/* backdrop */}
       <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4"
-        onClick={onClose} // คลิกข้างนอกปิด
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+        onClick={onClose}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
       >
         <Toaster position="top-center" />
         <motion.div
-          className="w-full sm:max-w-lg bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col gap-5 shadow-lg"
-          onClick={(e) => e.stopPropagation()} // หยุด click bubble
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1, transition: { duration: 0.25 } }}
-          exit={{ scale: 0.9, opacity: 0, transition: { duration: 0.2 } }}
+          className="w-full sm:max-w-lg bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col gap-5 shadow-xl relative max-h-[90vh] overflow-y-auto"
+          onClick={(e) => e.stopPropagation()}
+          initial={{ scale: 0.92, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1, transition: { duration: 0.2 } }}
+          exit={{ scale: 0.92, opacity: 0, transition: { duration: 0.15 } }}
         >
-          <h2 className="text-xl font-semibold text-center text-neutral-800 dark:text-neutral-100">
-            Create Capsule
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute top-4 right-4 p-1.5 rounded-lg text-neutral-500 hover:bg-neutral-100 transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <h2 className="text-xl font-bold text-center text-neutral-900 dark:text-neutral-100">
+            Create Time Capsule
           </h2>
 
           <form
@@ -149,45 +167,41 @@ export default function CreateCapsuleForm({
             className="flex flex-col gap-4"
             noValidate
           >
-            {/* Title input */}
             <input
               {...register("title")}
-              placeholder="Title"
-              className="w-full p-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:ring-1 focus:ring-neutral-400 focus:outline-none"
+              placeholder="Capsule Title"
+              className="w-full p-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:ring-2 focus:ring-violet-400 focus:outline-none"
             />
             {errors.title && (
               <p className="text-xs text-red-500">{errors.title.message}</p>
             )}
 
-            {/* Content input */}
             <textarea
               {...register("content")}
               rows={4}
-              placeholder="Write something meaningful..."
-              maxLength={1000}
-              className="w-full p-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:ring-1 focus:ring-neutral-400 focus:outline-none resize-none"
+              placeholder="Write something meaningful to your future self..."
+              maxLength={5000}
+              className="w-full p-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:ring-2 focus:ring-violet-400 focus:outline-none resize-none"
             />
             {errors.content && (
               <p className="text-xs text-red-500">{errors.content.message}</p>
             )}
 
-            {/* Privacy Toolbar */}
             <CapsuleToolbar
               isPrivate={isPrivate}
               onPrivacyToggle={setIsPrivate}
             />
 
-            {/* Mood selection */}
-            <div className="flex flex-wrap gap-2 mt-1 overflow-x-auto">
+            <div className="flex flex-wrap gap-2 mt-1">
               {moodOptions.map((m) => (
                 <button
                   key={m.name}
                   type="button"
                   onClick={() => setMood(m.name)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium flex-shrink-0 transition-all ${
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                     mood === m.name
                       ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                      : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                      : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200"
                   }`}
                 >
                   {m.emoji} {m.name}
@@ -195,66 +209,75 @@ export default function CreateCapsuleForm({
               ))}
             </div>
 
-            {/* Open date */}
-            <input
-              {...register("openDate")}
-              type="datetime-local"
-              className="w-full p-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-1 focus:ring-neutral-400 focus:outline-none"
-            />
-            {errors.openDate && (
-              <p className="text-xs text-red-500">{errors.openDate.message}</p>
-            )}
+            <div>
+              <label className="block text-xs font-medium text-neutral-500 mb-1">
+                Unlock Date & Time
+              </label>
+              <input
+                {...register("openDate")}
+                type="datetime-local"
+                className="w-full p-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-violet-400 focus:outline-none"
+              />
+              {errors.openDate && (
+                <p className="text-xs text-red-500 mt-1">
+                  {errors.openDate.message}
+                </p>
+              )}
+            </div>
 
-            {/* Image Upload */}
             <div
               {...getRootProps()}
-              className={`flex items-center gap-3 mt-2 p-3 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
+              className={`flex items-center gap-3 p-3 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
                 isDragActive
-                  ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20"
+                  ? "border-violet-400 bg-violet-50"
                   : "border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800"
               }`}
             >
               <input {...getInputProps()} />
-              <ImgIcon className="w-5 h-5 text-neutral-500 dark:text-neutral-200" />
+              <ImgIcon className="w-5 h-5 text-neutral-500" />
               <span className="text-sm text-neutral-600 dark:text-neutral-300">
-                {imageFile ? "Change Image" : "Drag & drop an image or click"}
+                {imageFile
+                  ? imageFile.name
+                  : "Drag & drop a cover image (optional, max 1.5MB)"}
               </span>
               {imageFile && (
                 <button
                   type="button"
-                  onClick={() => setImageFile(null)}
-                  className="ml-auto p-1 rounded-full hover:bg-red-100 dark:hover:bg-red-800 transition"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setImageFile(null);
+                    setPreviewUrl(null);
+                  }}
+                  className="ml-auto p-1 rounded-full hover:bg-red-100 transition"
                   aria-label="Remove image"
                 >
-                  <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
+                  <Trash2 className="w-4 h-4 text-red-500" />
                 </button>
               )}
             </div>
 
-            {/* Image preview */}
-            {imageFile && (
-              <div className="w-full h-48 relative mt-2 rounded-lg overflow-hidden">
-                <Image
-                  src={URL.createObjectURL(imageFile)}
+            {previewUrl && (
+              <div className="w-full h-44 relative rounded-xl overflow-hidden border border-neutral-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
                   alt="Preview"
-                  fill
-                  style={{ objectFit: "cover" }}
+                  className="w-full h-full object-cover"
                 />
               </div>
             )}
 
-            {/* Submit button */}
             <button
               type="submit"
-              className="w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-medium hover:opacity-90 transition"
+              className="w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold hover:opacity-90 transition disabled:opacity-50"
               disabled={isLoading}
             >
               {isLoading ? (
                 <Loader2 className="animate-spin w-5 h-5" />
               ) : (
-                <Send className="w-5 h-5" />
+                <Send className="w-4 h-4" />
               )}
-              Create
+              {isLoading ? "Sealing Capsule..." : "Seal Capsule"}
             </button>
           </form>
         </motion.div>

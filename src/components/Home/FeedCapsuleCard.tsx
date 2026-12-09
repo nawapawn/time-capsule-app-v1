@@ -1,24 +1,20 @@
-// FeedCapsuleCard component สำหรับแสดง capsule ใน feed
+// src/components/Home/FeedCapsuleCard.tsx
 "use client";
-import React, { useState, useEffect, RefObject, Suspense } from "react";
-import { Eye, Bookmark, Share2, MessageCircle } from "lucide-react";
-import { CapsuleType, formatViews } from "@/utils/capsuleUtils";
-import CommentBox from "./CommentBox";
-import CommentList, { CommentType as CommentItemType } from "./CommentList";
-import ProfileAvatar from "../ProfileAvatar";
-import Image from "next/image";
 
-// -----------------------------------
-// Props ของ FeedCapsuleCard
-// -----------------------------------
+import React, { useState, useEffect, RefObject } from "react";
+import { Eye, Bookmark, Share2, MessageCircle, Lock, Unlock } from "lucide-react";
+import { formatViews, formatCountdown } from "@/utils/capsuleUtils";
+import type { Capsule, CapsuleComment } from "@/types";
+import ProfileAvatar from "../ProfileAvatar";
+
 interface Props {
-  capsule: CapsuleType;
-  onBookmark: (capsule: CapsuleType) => void;
+  capsule: Capsule;
+  onBookmark: (capsule: Capsule) => void;
   onShare?: (
-    capsule: CapsuleType,
+    capsule: Capsule,
     ref: RefObject<HTMLButtonElement | null>
   ) => void;
-  rank?: number; // สำหรับ ranking badge
+  rank?: number;
   size?: "small" | "large";
   shareRef?: RefObject<HTMLButtonElement | null>;
 }
@@ -31,87 +27,77 @@ const FeedCapsuleCard: React.FC<Props> = ({
   size = "large",
   shareRef,
 }) => {
-  // Countdown
-  const [countdown, setCountdown] = useState("");
-  // Comments state
-  const [comments, setComments] = useState<CommentItemType[]>([]);
+  const [countdown, setCountdown] = useState(() =>
+    formatCountdown(capsule.unlockAt)
+  );
+  const [comments, setComments] = useState<CapsuleComment[]>([]);
+  const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const [submittingComment, setSubmittingComment] = useState(false);
 
-  // -----------------------------------
-  // Countdown logic
-  // -----------------------------------
   useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      const targetDate = new Date(capsule.targetDate);
-      const diff = targetDate.getTime() - now.getTime();
-      if (diff <= 0) setCountdown("Opened!");
-      else {
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const m = Math.floor((diff / (1000 * 60)) % 60);
-        const s = Math.floor((diff / 1000) % 60);
-        setCountdown(`${d}d ${h}h ${m}m ${s}s`);
-      }
-    }, 1000);
+    const update = () => setCountdown(formatCountdown(capsule.unlockAt));
+    update();
+    const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [capsule.targetDate]);
+  }, [capsule.unlockAt]);
 
-  // -----------------------------------
-  // Comment logic
-  // -----------------------------------
-  const handleAddComment = (text: string) => {
-    const avatar = `https://i.pravatar.cc/150?img=${(Date.now() % 70) + 1}`;
-    setComments((prev) => [
-      ...prev,
-      { id: Date.now(), user: "GuestUser", avatar, text, replies: [] },
-    ]);
+  const toggleComments = async () => {
+    const next = !showComments;
+    setShowComments(next);
+    if (next && !commentsLoaded) {
+      try {
+        const res = await fetch(`/api/capsules/${capsule.id}/comments`);
+        if (res.ok) {
+          const data = (await res.json()) as { comments: CapsuleComment[] };
+          setComments(data.comments || []);
+        }
+      } catch {
+        // ignore
+      } finally {
+        setCommentsLoaded(true);
+      }
+    }
   };
 
-  const handleAddReply = (parentId: number, text: string) => {
-    const avatar = `https://i.pravatar.cc/150?img=${(Date.now() % 70) + 1}`;
-    setComments((prev) =>
-      prev.map((c) =>
-        c.id === parentId
-          ? {
-              ...c,
-              replies: [
-                ...c.replies,
-                { id: Date.now(), user: "GuestUser", avatar, text, replies: [] },
-              ],
-            }
-          : c
-      )
-    );
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = commentText.trim();
+    if (!text) return;
+
+    setSubmittingComment(true);
+    try {
+      const res = await fetch(`/api/capsules/${capsule.id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: text }),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (res.ok) {
+        const data = (await res.json()) as { comment: CapsuleComment };
+        setComments((prev) => [data.comment, ...prev]);
+        setCommentText("");
+      }
+    } finally {
+      setSubmittingComment(false);
+    }
   };
 
-  // -----------------------------------
-  // Bookmark & Share
-  // -----------------------------------
-  const handleBookmarkClick = () => onBookmark(capsule);
-  const handleShareClick = () =>
-    onShare && onShare(capsule, shareRef ?? React.createRef());
-
-  // -----------------------------------
-  // Size & styling
-  // -----------------------------------
   const isSmall = size === "small";
-  const cardWidth = isSmall ? "min-w-full sm:min-w-[200px]" : "min-w-full";
-  const titleSize = isSmall ? "text-base" : "text-lg";
-  const avatarSize = isSmall ? 24 : 32;
-  const iconSize = isSmall ? 5 : 6;
-  const avatarUrl =
-    capsule.creatorAvatar ||
-    `https://i.pravatar.cc/150?img=${((Number(capsule.id) * 13) % 70) + 1}`;
+  const isLocked = new Date(capsule.unlockAt).getTime() > Date.now();
 
   return (
-    <div
-      className={`bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden flex flex-col relative ${cardWidth} transition-all`}
-    >
+    <article className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden flex flex-col relative transition-all">
       {/* Mood badge */}
       {capsule.mood && (
-        <div className="absolute top-2 right-2 flex items-center gap-1 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full shadow-md z-10">
-          <span className={`text-sm font-medium ${capsule.mood.color}`}>
+        <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm z-10 border border-gray-100">
+          <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${capsule.mood.color}`}>
             {capsule.mood.emoji} {capsule.mood.name}
           </span>
         </div>
@@ -119,92 +105,166 @@ const FeedCapsuleCard: React.FC<Props> = ({
 
       {/* Rank badge */}
       {rank !== undefined && (
-        <div className="absolute top-2 left-2 bg-yellow-400 text-white font-bold rounded-full w-7 h-7 flex items-center justify-center shadow-md text-sm z-10">
+        <div className="absolute top-3 left-3 bg-amber-400 text-amber-950 font-bold text-xs w-6 h-6 rounded-full flex items-center justify-center shadow z-10">
           {rank}
         </div>
       )}
 
-      {/* Image */}
-      <div className="relative w-full aspect-video bg-gray-100">
-        {capsule.imageSrc && (
-          <Suspense fallback={<div className="flex items-center justify-center w-full h-full text-gray-400">Loading...</div>}>
-            <Image
-              src={capsule.imageSrc}
-              alt={capsule.title}
-              fill
-              style={{ objectFit: "cover" }}
-              loading="lazy"
-              className="transition-all duration-500 ease-in-out hover:scale-105"
-            />
-          </Suspense>
+      {/* Cover Image or Time-Lock Banner */}
+      <div
+        className={`relative w-full overflow-hidden bg-gradient-to-br from-violet-100 via-indigo-50 to-pink-100 ${
+          isSmall ? "h-36" : "h-64 sm:h-72"
+        }`}
+      >
+        {capsule.imageSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={capsule.imageSrc}
+            alt={capsule.title}
+            className={`w-full h-full object-cover ${isLocked ? "blur-md scale-105" : ""}`}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-violet-300">
+            {isLocked ? <Lock className="w-12 h-12" /> : <Unlock className="w-12 h-12" />}
+          </div>
+        )}
+
+        {isLocked && (
+          <div className="absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-white p-4 text-center">
+            <Lock className="w-7 h-7 mb-1.5" />
+            <span className="text-xs font-semibold uppercase tracking-wider opacity-90">
+              Time-Locked
+            </span>
+            <span className="text-sm font-bold mt-0.5">{countdown}</span>
+          </div>
         )}
       </div>
 
-      {/* Capsule info */}
-      <div className="p-3 flex flex-col gap-2">
-        <h3 className={`${titleSize} font-bold text-gray-900 line-clamp-1`}>
+      {/* Body */}
+      <div className="p-4 flex flex-col gap-2.5">
+        <h3
+          className={`font-bold text-gray-900 line-clamp-1 ${
+            isSmall ? "text-sm" : "text-lg"
+          }`}
+        >
           {capsule.title}
         </h3>
-        <div className="flex items-center gap-2 mt-1">
-          <ProfileAvatar src={avatarUrl} size={avatarSize} />
-          <span className="text-xs text-gray-700">@{capsule.creator}</span>
-        </div>
 
-        {/* Countdown */}
-        <div className="border-t pt-2 border-gray-100 text-xs text-gray-500">
-          <span className="font-semibold text-blue-600">{countdown}</span>
-        </div>
+        {!isLocked && capsule.content && !isSmall && (
+          <p className="text-sm text-gray-600 line-clamp-3 whitespace-pre-wrap">
+            {capsule.content}
+          </p>
+        )}
 
-        {/* Stats & action buttons */}
-        <div className="flex justify-between items-center mt-2">
-          <span className="flex items-center gap-1 text-xs text-gray-500">
-            <Eye className={`h-${iconSize} w-${iconSize}`} /> {formatViews(capsule.views)}
+        {/* Creator */}
+        <div className="flex items-center gap-2">
+          <ProfileAvatar src={capsule.creatorAvatar} size={isSmall ? 22 : 28} />
+          <span className="text-xs font-medium text-gray-700 truncate">
+            {capsule.creator}
           </span>
+        </div>
 
-          <div className="flex gap-2 sm:gap-3">
+        {/* Countdown status */}
+        <p className="text-xs font-semibold text-violet-600">
+          {isLocked ? `Opening in: ${countdown}` : "Opened"}
+        </p>
+
+        {/* Actions */}
+        <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-gray-500">
+          <div className="flex items-center gap-1 text-xs">
+            <Eye className="w-4 h-4" />
+            <span>{formatViews(capsule.views)}</span>
+          </div>
+
+          <div className="flex items-center gap-3">
             <button
-              onClick={handleBookmarkClick}
-              className="flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 hover:bg-blue-100 active:scale-110"
-              aria-label={capsule.bookmarked ? "Saved" : "Bookmark"}
+              type="button"
+              onClick={() => onBookmark(capsule)}
+              aria-label="Bookmark capsule"
+              className={`transition ${
+                capsule.bookmarked
+                  ? "text-violet-600"
+                  : "text-gray-400 hover:text-gray-700"
+              }`}
             >
               <Bookmark
-                className={`h-6 w-6 transition-colors duration-200 ${
-                  capsule.bookmarked ? "text-blue-500" : "text-gray-400"
-                }`}
+                className="w-4 h-4"
+                fill={capsule.bookmarked ? "currentColor" : "none"}
               />
             </button>
 
             <button
-              onClick={handleShareClick}
+              type="button"
               ref={shareRef ?? undefined}
-              className="flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 hover:bg-blue-100 active:scale-110"
-              aria-label="Share"
+              onClick={() => onShare?.(capsule, shareRef ?? React.createRef())}
+              aria-label="Share capsule"
+              className="text-gray-400 hover:text-gray-700 transition"
             >
-              <Share2 className={`h-${iconSize} w-${iconSize} text-gray-400`} />
+              <Share2 className="w-4 h-4" />
             </button>
 
-            <button
-              onClick={() => setShowComments((prev) => !prev)}
-              className="flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 hover:bg-blue-100 active:scale-110 relative"
-              aria-label="Comments"
-            >
-              <MessageCircle className={`h-${iconSize} w-${iconSize} text-gray-400`} />
-              <span className="absolute -right-1 -top-1 text-xs text-gray-500">
-                {comments.length}
-              </span>
-            </button>
+            {!isSmall && (
+              <button
+                type="button"
+                onClick={toggleComments}
+                aria-label="Comments"
+                className="flex items-center gap-1 text-gray-400 hover:text-gray-700 transition text-xs"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{commentsLoaded ? comments.length : capsule.commentCount ?? 0}</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Comments section */}
-        {showComments && (
-          <div className="mt-3 border-t border-gray-100 pt-2">
-            <CommentBox onAddComment={handleAddComment} />
-            <CommentList comments={comments} onAddReply={handleAddReply} />
+        {/* Comments drawer */}
+        {showComments && !isSmall && (
+          <div className="pt-3 border-t border-gray-100 space-y-3">
+            <form onSubmit={handleAddComment} className="flex gap-2">
+              <input
+                type="text"
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Write a comment..."
+                className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-400"
+              />
+              <button
+                type="submit"
+                disabled={submittingComment || !commentText.trim()}
+                className="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black disabled:opacity-50 transition"
+              >
+                Post
+              </button>
+            </form>
+
+            {comments.length === 0 ? (
+              <p className="text-xs text-gray-400 text-center py-2">
+                No comments yet. Be the first!
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                {comments.map((cm) => (
+                  <div
+                    key={cm.id}
+                    className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl"
+                  >
+                    <ProfileAvatar src={cm.authorAvatar} size={24} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-gray-800">
+                        {cm.authorName}
+                      </p>
+                      <p className="text-xs text-gray-600 break-words">
+                        {cm.content}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 };
 
