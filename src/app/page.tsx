@@ -196,7 +196,7 @@ export default function ProductLandingPage() {
   const activeGuide = GUIDE_STEPS[activeGuideIdx];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 font-sans selection:bg-violet-200 dark:selection:bg-violet-900 transition-colors">
+    <div className="min-h-screen overflow-x-clip bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 font-sans selection:bg-violet-200 dark:selection:bg-violet-900 transition-colors">
       {/* Sticky Top Navigation */}
       <header className="sticky top-0 z-50 bg-white/85 dark:bg-neutral-950/85 backdrop-blur-md border-b border-gray-100 dark:border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
