@@ -60,6 +60,46 @@ body {
   background-color: #a0a0a0; /* สีเวลาลาก hover */
 }
 
+/* Minimal Lavender Modal Scrollbar (Option A) */
+.mc-modal-scroll {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #C9BDF5 transparent;
+}
+
+.mc-modal-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.mc-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mc-modal-scroll::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+.mc-modal-scroll::-webkit-scrollbar-thumb {
+  background: #C9BDF5;
+  border-radius: 999px;
+}
+
+.mc-modal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #7657E8;
+}
+
+@media (max-width: 639px) {
+  .mc-modal-scroll {
+    scrollbar-width: none;
+  }
+  .mc-modal-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }

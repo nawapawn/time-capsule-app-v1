@@ -267,7 +267,7 @@ export default function CreateCapsuleForm({
           <form
             id="create-capsule-form"
             onSubmit={handleSubmit(onSubmit)}
-            className="flex-1 overflow-y-auto px-6 py-5 space-y-5"
+            className="flex-1 overflow-y-auto mc-modal-scroll px-6 py-5 space-y-5"
             noValidate
           >
             {/* 1. Capsule Title */}
