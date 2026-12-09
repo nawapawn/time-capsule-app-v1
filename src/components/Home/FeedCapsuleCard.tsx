@@ -18,10 +18,16 @@ import {
   Sparkles,
   Globe,
   Shield,
+  Pencil,
+  Trash2,
+  ExternalLink,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import { formatViews, formatCountdown } from "@/utils/capsuleUtils";
 import type { Capsule, CapsuleComment, ImageSizeOption } from "@/types";
 import ProfileAvatar from "../ProfileAvatar";
+import { useAuth } from "@/context/AuthContext";
+import CreateCapsuleForm from "../CreateCapsuleForm";
 
 interface Props {
   capsule: Capsule;
@@ -34,6 +40,8 @@ interface Props {
   size?: "small" | "large";
   shareRef?: RefObject<HTMLButtonElement | null>;
   showVisibility?: boolean;
+  onUpdated?: (updated: Capsule) => void;
+  onDeleted?: (id: string) => void;
 }
 
 const ASPECT_MAP: Record<ImageSizeOption, string> = {
@@ -68,14 +76,27 @@ function formatRelativeTime(isoDate: string): string {
 }
 
 const FeedCapsuleCard: React.FC<Props> = ({
-  capsule,
+  capsule: initialCapsule,
   onBookmark,
   onShare,
   rank,
   size = "large",
   shareRef,
   showVisibility = false,
+  onUpdated,
+  onDeleted,
 }) => {
+  const { user } = useAuth();
+  const [capsule, setCapsule] = useState<Capsule>(initialCapsule);
+  const [deleted, setDeleted] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+
+  useEffect(() => {
+    setCapsule(initialCapsule);
+  }, [initialCapsule]);
+
+  const isOwner = Boolean(user && user.id === capsule.userId);
   const [countdown, setCountdown] = useState(() =>
     formatCountdown(capsule.unlockAt)
   );
@@ -162,6 +183,53 @@ const FeedCapsuleCard: React.FC<Props> = ({
       setSubmittingComment(false);
     }
   };
+
+  const handleTogglePrivacy = async () => {
+    setMenuOpen(false);
+    const nextVisibility = capsule.visibility === "private" ? "public" : "private";
+    try {
+      const res = await fetch(`/api/capsules/${capsule.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visibility: nextVisibility }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { capsule?: Capsule };
+        if (json.capsule) {
+          setCapsule(json.capsule);
+          onUpdated?.(json.capsule);
+        }
+        toast.success(
+          nextVisibility === "private"
+            ? "Capsule archived as Private"
+            : "Capsule set to Public"
+        );
+      }
+    } catch {
+      toast.error("Failed to update privacy");
+    }
+  };
+
+  const handleDelete = async () => {
+    setMenuOpen(false);
+    if (!window.confirm("Are you sure you want to permanently delete this capsule?")) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/capsules/${capsule.id}`, { method: "DELETE" });
+      if (res.ok) {
+        setDeleted(true);
+        onDeleted?.(capsule.id);
+        toast.success("Capsule deleted");
+      } else {
+        toast.error("Failed to delete capsule");
+      }
+    } catch {
+      toast.error("Failed to delete capsule");
+    }
+  };
+
+  if (deleted) return null;
 
   const isSmall = size === "small";
   const isLocked = new Date(capsule.unlockAt).getTime() > Date.now();
@@ -285,13 +353,91 @@ const FeedCapsuleCard: React.FC<Props> = ({
               )}
             </span>
           )}
-          <Link
-            href={`/capsule/${capsule.id}`}
-            aria-label="Open capsule details"
-            className="p-2 rounded-full text-[#6B7280] hover:bg-[#F1EDFF] hover:text-[#7657E8] transition"
-          >
-            <MoreHorizontal className="w-5 h-5" />
-          </Link>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Capsule options"
+              className="p-2 rounded-full text-[#6B7280] hover:bg-[#F1EDFF] hover:text-[#7657E8] transition"
+            >
+              <MoreHorizontal className="w-5 h-5" />
+            </button>
+
+            {menuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-20"
+                  onClick={() => setMenuOpen(false)}
+                />
+                <div className="absolute right-0 mt-1.5 w-48 rounded-2xl bg-white dark:bg-neutral-900 border border-[#E9E7F2] dark:border-neutral-800 shadow-xl p-1.5 z-30 space-y-0.5 text-sm">
+                  <Link
+                    href={`/capsule/${capsule.id}`}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#111827] dark:text-neutral-200 hover:bg-[#F5F2FF] dark:hover:bg-neutral-800 transition text-xs font-semibold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-[#7657E8]" />
+                    Open Full Page
+                  </Link>
+
+                  {isOwner && isLocked && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setShowEditModal(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#7657E8] hover:bg-[#F1EDFF] transition text-xs font-semibold text-left"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit Capsule
+                    </button>
+                  )}
+
+                  {isOwner && !isLocked && (
+                    <button
+                      type="button"
+                      onClick={handleTogglePrivacy}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[#111827] dark:text-neutral-200 hover:bg-[#F5F2FF] dark:hover:bg-neutral-800 transition text-xs font-semibold text-left"
+                    >
+                      {capsule.visibility === "private" ? (
+                        <>
+                          <Globe className="w-3.5 h-3.5 text-[#7657E8]" />
+                          Make Public
+                        </>
+                      ) : (
+                        <>
+                          <Shield className="w-3.5 h-3.5 text-[#7657E8]" />
+                          Archive Private
+                        </>
+                      )}
+                    </button>
+                  )}
+
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={handleDelete}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition text-xs font-semibold text-left"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Capsule
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {showEditModal && (
+            <CreateCapsuleForm
+              editCapsuleId={capsule.id}
+              onUpdate={(updated) => {
+                setCapsule(updated);
+                onUpdated?.(updated);
+              }}
+              onClose={() => setShowEditModal(false)}
+            />
+          )}
         </div>
       </div>
 

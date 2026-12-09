@@ -464,15 +464,21 @@ export default function ProfilePage() {
               You haven&apos;t created any capsules yet.
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-6 max-w-[640px] mx-auto">
               {capsules.map((capsule, index) => (
-                <div
+                <CapsuleCard
                   key={capsule.id}
-                  onClick={() => setSelectedCapsule(capsule)}
-                  className="cursor-pointer"
-                >
-                  <CapsuleCard capsule={capsule} index={index} />
-                </div>
+                  capsule={capsule}
+                  index={index}
+                  onUpdated={(updated) =>
+                    setCapsules((prev) =>
+                      prev.map((c) => (c.id === updated.id ? updated : c))
+                    )
+                  }
+                  onDeleted={(id) =>
+                    setCapsules((prev) => prev.filter((c) => c.id !== id))
+                  }
+                />
               ))}
             </div>
           )}

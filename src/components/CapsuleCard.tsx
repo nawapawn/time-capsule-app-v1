@@ -9,14 +9,15 @@ import { useCapsule } from "@/context/CapsuleContext";
 interface CapsuleCardProps {
   capsule: Capsule;
   index?: number;
+  onUpdated?: (updated: Capsule) => void;
+  onDeleted?: (id: string) => void;
 }
 
-/**
- * Unified Capsule Card — delegates directly to FeedCapsuleCard so
- * Feed, Search, Saved, and Profile always share the exact same UI/UX
- * and auto-adapting Instagram aspect ratios.
- */
-export default function CapsuleCard({ capsule }: CapsuleCardProps) {
+export default function CapsuleCard({
+  capsule,
+  onUpdated,
+  onDeleted,
+}: CapsuleCardProps) {
   const { toggleBookmark } = useCapsule();
 
   return (
@@ -25,6 +26,8 @@ export default function CapsuleCard({ capsule }: CapsuleCardProps) {
       onBookmark={toggleBookmark}
       size="large"
       showVisibility
+      onUpdated={onUpdated}
+      onDeleted={onDeleted}
     />
   );
 }
