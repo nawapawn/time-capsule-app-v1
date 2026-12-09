@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import FeedCapsuleCard from "@/components/Home/FeedCapsuleCard";
 import ShareButton from "@/components/Home/ShareButton";
+import CapsuleFilterBar from "@/components/CapsuleFilterBar";
 import { useCapsule } from "@/context/CapsuleContext";
 import type { Capsule } from "@/types";
 import { motion } from "framer-motion";
@@ -13,6 +14,9 @@ import { Toaster } from "react-hot-toast";
 export default function SearchPage() {
   const { toggleBookmark } = useCapsule();
   const [query, setQuery] = useState("");
+  const [selectedMood, setSelectedMood] = useState("all");
+  const [status, setStatus] = useState<"all" | "locked" | "unlocked">("all");
+  const [sort, setSort] = useState<"latest" | "popular">("latest");
   const [results, setResults] = useState<Capsule[]>([]);
   const [loading, setLoading] = useState(true);
   const [shareCapsuleId, setShareCapsuleId] = useState<string | null>(null);
@@ -22,8 +26,10 @@ export default function SearchPage() {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({ limit: "30" });
+        const params = new URLSearchParams({ limit: "30", sort, status });
         if (query.trim()) params.set("q", query.trim());
+        if (selectedMood !== "all") params.set("mood", selectedMood);
+
         const res = await fetch(`/api/capsules?${params.toString()}`, {
           signal: controller.signal,
           cache: "no-store",
@@ -45,7 +51,7 @@ export default function SearchPage() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, selectedMood, status, sort]);
 
   const handleBookmark = async (capsule: Capsule) => {
     await toggleBookmark(capsule);
@@ -57,25 +63,38 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 pt-20 md:pl-24 pb-20 flex flex-col items-center">
+    <div className="min-h-screen bg-gray-50 dark:bg-neutral-950 p-4 pt-20 md:pl-24 pb-20 flex flex-col items-center transition-colors">
       <Toaster position="top-center" />
-      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-900">
+      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-900 dark:text-white">
         Search Capsules
       </h1>
 
-      <div className="w-full max-w-xl mb-8 relative">
+      <div className="w-full max-w-3xl mb-4 relative">
         <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by title, creator, or mood..."
-          className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm"
+          className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm"
+        />
+      </div>
+
+      <div className="w-full max-w-3xl mb-8">
+        <CapsuleFilterBar
+          selectedMood={selectedMood}
+          onMoodChange={setSelectedMood}
+          status={status}
+          onStatusChange={setStatus}
+          sort={sort}
+          onSortChange={setSort}
         />
       </div>
 
       {loading && (
-        <p className="text-gray-500 text-sm mb-4">Searching capsules...</p>
+        <p className="text-gray-500 dark:text-neutral-400 text-sm mb-4">
+          Searching capsules...
+        </p>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">

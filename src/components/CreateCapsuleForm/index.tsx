@@ -35,12 +35,31 @@ interface CreateCapsuleFormProps {
   onClose?: () => void;
 }
 
-function fileToDataUrl(file: File): Promise<string> {
+function compressImageToDataUrl(file: File, maxWidth = 1200, quality = 0.78): Promise<string> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("Failed to read image file"));
-    reader.readAsDataURL(file);
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, maxWidth / img.width);
+      const width = Math.round(img.width * scale);
+      const height = Math.round(img.height * scale);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Canvas not supported"));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Failed to read image file"));
+    };
+    img.src = objectUrl;
   });
 }
 
@@ -67,8 +86,8 @@ export default function CreateCapsuleForm({
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       const file = acceptedFiles[0];
-      if (file.size > 1.5 * 1024 * 1024) {
-        toast.error("Image must be smaller than 1.5 MB.");
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error("Image must be smaller than 10 MB.");
         return;
       }
       setImageFile(file);
@@ -85,7 +104,7 @@ export default function CreateCapsuleForm({
   const onSubmit = async (data: CapsuleFormValues) => {
     setIsLoading(true);
     try {
-      const imageUrl = imageFile ? await fileToDataUrl(imageFile) : "";
+      const imageUrl = imageFile ? await compressImageToDataUrl(imageFile) : "";
 
       const res = await fetch("/api/capsules", {
         method: "POST",

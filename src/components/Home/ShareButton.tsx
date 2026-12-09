@@ -11,7 +11,7 @@ interface Props {
 
 const ShareButton: React.FC<Props> = ({ capsuleId, onDone }) => {
   useEffect(() => {
-    const url = `${window.location.origin}/home?capsule=${encodeURIComponent(capsuleId)}`;
+    const url = `${window.location.origin}/capsule/${encodeURIComponent(capsuleId)}`;
     navigator.clipboard
       .writeText(url)
       .then(() => toast.success("Capsule link copied!"))

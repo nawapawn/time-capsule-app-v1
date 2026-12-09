@@ -116,7 +116,7 @@ export async function POST(
           capsule.user_id,
           "New Comment",
           `${user.name} commented on "${capsule.title}"`,
-          `/home`
+          `/capsule/${capsuleId}`
         )
         .run();
     }

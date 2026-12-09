@@ -2,7 +2,16 @@
 "use client";
 
 import React, { useState, useEffect, RefObject } from "react";
-import { Eye, Bookmark, Share2, MessageCircle, Lock, Unlock } from "lucide-react";
+import Link from "next/link";
+import {
+  Eye,
+  Bookmark,
+  Share2,
+  MessageCircle,
+  Lock,
+  Unlock,
+  Heart,
+} from "lucide-react";
 import { formatViews, formatCountdown } from "@/utils/capsuleUtils";
 import type { Capsule, CapsuleComment } from "@/types";
 import ProfileAvatar from "../ProfileAvatar";
@@ -30,6 +39,8 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const [countdown, setCountdown] = useState(() =>
     formatCountdown(capsule.unlockAt)
   );
+  const [liked, setLiked] = useState(Boolean(capsule.liked));
+  const [likesCount, setLikesCount] = useState(capsule.likesCount ?? 0);
   const [comments, setComments] = useState<CapsuleComment[]>([]);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [showComments, setShowComments] = useState(false);
@@ -37,11 +48,31 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const [submittingComment, setSubmittingComment] = useState(false);
 
   useEffect(() => {
+    setLiked(Boolean(capsule.liked));
+    setLikesCount(capsule.likesCount ?? 0);
+  }, [capsule.liked, capsule.likesCount]);
+
+  useEffect(() => {
     const update = () => setCountdown(formatCountdown(capsule.unlockAt));
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, [capsule.unlockAt]);
+
+  const handleLike = async () => {
+    const res = await fetch(`/api/capsules/${capsule.id}/like`, {
+      method: "POST",
+    });
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    if (res.ok) {
+      const data = (await res.json()) as { liked: boolean; likesCount: number };
+      setLiked(data.liked);
+      setLikesCount(data.likesCount);
+    }
+  };
 
   const toggleComments = async () => {
     const next = !showComments;
@@ -93,10 +124,10 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const isLocked = new Date(capsule.unlockAt).getTime() > Date.now();
 
   return (
-    <article className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden flex flex-col relative transition-all">
+    <article className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md rounded-2xl shadow-sm hover:shadow-md border border-gray-100 dark:border-neutral-800 overflow-hidden flex flex-col relative transition-all">
       {/* Mood badge */}
       {capsule.mood && (
-        <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm z-10 border border-gray-100">
+        <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm z-10 border border-gray-100 dark:border-neutral-800">
           <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${capsule.mood.color}`}>
             {capsule.mood.emoji} {capsule.mood.name}
           </span>
@@ -110,9 +141,10 @@ const FeedCapsuleCard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Cover Image or Time-Lock Banner */}
-      <div
-        className={`relative w-full overflow-hidden bg-gradient-to-br from-violet-100 via-indigo-50 to-pink-100 ${
+      {/* Cover Image (clickable to detail page) */}
+      <Link
+        href={`/capsule/${capsule.id}`}
+        className={`block relative w-full overflow-hidden bg-gradient-to-br from-violet-100 via-indigo-50 to-pink-100 dark:from-violet-950/60 dark:via-neutral-900 dark:to-fuchsia-950/50 ${
           isSmall ? "h-36" : "h-64 sm:h-72"
         }`}
       >
@@ -121,10 +153,12 @@ const FeedCapsuleCard: React.FC<Props> = ({
           <img
             src={capsule.imageSrc}
             alt={capsule.title}
-            className={`w-full h-full object-cover ${isLocked ? "blur-md scale-105" : ""}`}
+            className={`w-full h-full object-cover transition-transform duration-300 hover:scale-105 ${
+              isLocked ? "blur-md scale-105" : ""
+            }`}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-violet-300">
+          <div className="w-full h-full flex items-center justify-center text-violet-300 dark:text-violet-700">
             {isLocked ? <Lock className="w-12 h-12" /> : <Unlock className="w-12 h-12" />}
           </div>
         )}
@@ -138,20 +172,22 @@ const FeedCapsuleCard: React.FC<Props> = ({
             <span className="text-sm font-bold mt-0.5">{countdown}</span>
           </div>
         )}
-      </div>
+      </Link>
 
       {/* Body */}
       <div className="p-4 flex flex-col gap-2.5">
-        <h3
-          className={`font-bold text-gray-900 line-clamp-1 ${
-            isSmall ? "text-sm" : "text-lg"
-          }`}
-        >
-          {capsule.title}
-        </h3>
+        <Link href={`/capsule/${capsule.id}`} className="group">
+          <h3
+            className={`font-bold text-gray-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition line-clamp-1 ${
+              isSmall ? "text-sm" : "text-lg"
+            }`}
+          >
+            {capsule.title}
+          </h3>
+        </Link>
 
         {!isLocked && capsule.content && !isSmall && (
-          <p className="text-sm text-gray-600 line-clamp-3 whitespace-pre-wrap">
+          <p className="text-sm text-gray-600 dark:text-neutral-300 line-clamp-3 whitespace-pre-wrap">
             {capsule.content}
           </p>
         )}
@@ -159,21 +195,37 @@ const FeedCapsuleCard: React.FC<Props> = ({
         {/* Creator */}
         <div className="flex items-center gap-2">
           <ProfileAvatar src={capsule.creatorAvatar} size={isSmall ? 22 : 28} />
-          <span className="text-xs font-medium text-gray-700 truncate">
+          <span className="text-xs font-medium text-gray-700 dark:text-neutral-300 truncate">
             {capsule.creator}
           </span>
         </div>
 
         {/* Countdown status */}
-        <p className="text-xs font-semibold text-violet-600">
-          {isLocked ? `Opening in: ${countdown}` : "Opened"}
+        <p className="text-xs font-semibold text-violet-600 dark:text-violet-400">
+          {isLocked ? `Opening in: ${countdown}` : "Opened · Tap to reveal"}
         </p>
 
         {/* Actions */}
-        <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-gray-500">
-          <div className="flex items-center gap-1 text-xs">
-            <Eye className="w-4 h-4" />
-            <span>{formatViews(capsule.views)}</span>
+        <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-neutral-800 text-gray-500 dark:text-neutral-400">
+          <div className="flex items-center gap-3 text-xs">
+            <button
+              type="button"
+              onClick={handleLike}
+              aria-label="Like capsule"
+              className={`inline-flex items-center gap-1 font-medium transition ${
+                liked
+                  ? "text-rose-500"
+                  : "text-gray-400 hover:text-rose-500 dark:text-neutral-400"
+              }`}
+            >
+              <Heart className="w-4 h-4" fill={liked ? "currentColor" : "none"} />
+              <span>{likesCount}</span>
+            </button>
+
+            <span className="inline-flex items-center gap-1">
+              <Eye className="w-4 h-4" />
+              <span>{formatViews(capsule.views)}</span>
+            </span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -183,8 +235,8 @@ const FeedCapsuleCard: React.FC<Props> = ({
               aria-label="Bookmark capsule"
               className={`transition ${
                 capsule.bookmarked
-                  ? "text-violet-600"
-                  : "text-gray-400 hover:text-gray-700"
+                  ? "text-violet-600 dark:text-violet-400"
+                  : "text-gray-400 hover:text-gray-700 dark:hover:text-white"
               }`}
             >
               <Bookmark
@@ -198,7 +250,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
               ref={shareRef ?? undefined}
               onClick={() => onShare?.(capsule, shareRef ?? React.createRef())}
               aria-label="Share capsule"
-              className="text-gray-400 hover:text-gray-700 transition"
+              className="text-gray-400 hover:text-gray-700 dark:hover:text-white transition"
             >
               <Share2 className="w-4 h-4" />
             </button>
@@ -208,7 +260,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 type="button"
                 onClick={toggleComments}
                 aria-label="Comments"
-                className="flex items-center gap-1 text-gray-400 hover:text-gray-700 transition text-xs"
+                className="flex items-center gap-1 text-gray-400 hover:text-gray-700 dark:hover:text-white transition text-xs"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>{commentsLoaded ? comments.length : capsule.commentCount ?? 0}</span>
@@ -219,19 +271,19 @@ const FeedCapsuleCard: React.FC<Props> = ({
 
         {/* Comments drawer */}
         {showComments && !isSmall && (
-          <div className="pt-3 border-t border-gray-100 space-y-3">
+          <div className="pt-3 border-t border-gray-100 dark:border-neutral-800 space-y-3">
             <form onSubmit={handleAddComment} className="flex gap-2">
               <input
                 type="text"
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="Write a comment..."
-                className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-400"
               />
               <button
                 type="submit"
                 disabled={submittingComment || !commentText.trim()}
-                className="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-black disabled:opacity-50 transition"
+                className="px-3.5 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition"
               >
                 Post
               </button>
@@ -246,14 +298,14 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 {comments.map((cm) => (
                   <div
                     key={cm.id}
-                    className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl"
+                    className="flex items-start gap-2 bg-gray-50 dark:bg-neutral-800/70 p-2.5 rounded-xl"
                   >
                     <ProfileAvatar src={cm.authorAvatar} size={24} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-gray-800">
+                      <p className="text-xs font-semibold text-gray-800 dark:text-neutral-200">
                         {cm.authorName}
                       </p>
-                      <p className="text-xs text-gray-600 break-words">
+                      <p className="text-xs text-gray-600 dark:text-neutral-300 break-words">
                         {cm.content}
                       </p>
                     </div>

@@ -44,6 +44,8 @@ export interface Capsule {
   unlockAt: string; // ISO string
   visibility: "private" | "public";
   views: number;
+  likesCount: number;
+  liked: boolean;
   bookmarked: boolean;
   isLocked: boolean;
   commentCount?: number;

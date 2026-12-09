@@ -1,0 +1,452 @@
+// src/app/capsule/[id]/page.tsx
+"use client";
+
+import React, { useEffect, useState, useCallback } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  Lock,
+  Unlock,
+  Heart,
+  Bookmark,
+  Share2,
+  Eye,
+  MessageCircle,
+  Sparkles,
+  Globe,
+  Shield,
+  Send,
+} from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
+import type { Capsule, CapsuleComment } from "@/types";
+import { formatCountdown, formatViews } from "@/utils/capsuleUtils";
+import ProfileAvatar from "@/components/ProfileAvatar";
+import ConfettiBurst from "@/components/ConfettiBurst";
+
+export default function CapsuleDetailPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const id = params?.id;
+
+  const [capsule, setCapsule] = useState<Capsule | null>(null);
+  const [comments, setComments] = useState<CapsuleComment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState("");
+  const [revealed, setRevealed] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
+
+  const loadCapsule = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [capRes, comRes] = await Promise.all([
+        fetch(`/api/capsules/${id}`, { cache: "no-store" }),
+        fetch(`/api/capsules/${id}/comments`, { cache: "no-store" }),
+      ]);
+
+      if (!capRes.ok) {
+        const errJson = (await capRes.json().catch(() => ({}))) as { error?: string };
+        setError(errJson.error || "Capsule not found or private.");
+        setLoading(false);
+        return;
+      }
+
+      const capJson = (await capRes.json()) as { capsule: Capsule };
+      setCapsule(capJson.capsule);
+
+      // Check if user already revealed this unlocked capsule before
+      const revealKey = `mc_revealed_${id}`;
+      if (!capJson.capsule.isLocked && localStorage.getItem(revealKey)) {
+        setRevealed(true);
+      }
+
+      if (comRes.ok) {
+        const comJson = (await comRes.json()) as { comments: CapsuleComment[] };
+        setComments(comJson.comments || []);
+      }
+    } catch {
+      setError("Failed to load capsule.");
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    loadCapsule();
+  }, [loadCapsule]);
+
+  useEffect(() => {
+    if (!capsule) return;
+    const update = () => setCountdown(formatCountdown(capsule.unlockAt));
+    update();
+    const t = setInterval(update, 1000);
+    return () => clearInterval(t);
+  }, [capsule]);
+
+  const handleReveal = () => {
+    if (!capsule) return;
+    setRevealed(true);
+    setShowConfetti(true);
+    localStorage.setItem(`mc_revealed_${capsule.id}`, "1");
+    setTimeout(() => setShowConfetti(false), 4500);
+  };
+
+  const handleLike = async () => {
+    if (!capsule) return;
+    const res = await fetch(`/api/capsules/${capsule.id}/like`, { method: "POST" });
+    if (res.status === 401) {
+      router.push("/login");
+      return;
+    }
+    if (res.ok) {
+      const data = (await res.json()) as { liked: boolean; likesCount: number };
+      setCapsule((prev) =>
+        prev ? { ...prev, liked: data.liked, likesCount: data.likesCount } : prev
+      );
+    }
+  };
+
+  const handleBookmark = async () => {
+    if (!capsule) return;
+    const res = await fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ capsuleId: capsule.id }),
+    });
+    if (res.status === 401) {
+      router.push("/login");
+      return;
+    }
+    if (res.ok) {
+      const data = (await res.json()) as { bookmarked: boolean };
+      setCapsule((prev) =>
+        prev ? { ...prev, bookmarked: data.bookmarked } : prev
+      );
+      toast.success(data.bookmarked ? "Saved to bookmarks" : "Removed from bookmarks");
+    }
+  };
+
+  const handleShare = () => {
+    navigator.clipboard
+      .writeText(window.location.href)
+      .then(() => toast.success("Capsule link copied!"))
+      .catch(() => toast.error("Could not copy link"));
+  };
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!capsule || !commentText.trim()) return;
+    setPostingComment(true);
+    try {
+      const res = await fetch(`/api/capsules/${capsule.id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: commentText.trim() }),
+      });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+      if (res.ok) {
+        const data = (await res.json()) as { comment: CapsuleComment };
+        setComments((prev) => [data.comment, ...prev]);
+        setCommentText("");
+      }
+    } finally {
+      setPostingComment(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-white dark:bg-neutral-950 pt-24 md:pl-24 px-4 flex justify-center">
+        <div className="w-full max-w-3xl h-96 rounded-3xl bg-gray-100 dark:bg-neutral-900 animate-pulse" />
+      </main>
+    );
+  }
+
+  if (error || !capsule) {
+    return (
+      <main className="min-h-screen bg-white dark:bg-neutral-950 pt-28 md:pl-24 px-4 flex flex-col items-center text-center">
+        <Lock className="w-12 h-12 text-gray-400 mb-3" />
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          {error || "Capsule not found"}
+        </h1>
+        <Link
+          href="/home"
+          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Feed
+        </Link>
+      </main>
+    );
+  }
+
+  const isLocked = new Date(capsule.unlockAt).getTime() > Date.now();
+
+  return (
+    <main className="min-h-screen bg-gray-50/60 dark:bg-neutral-950 pt-20 md:pl-24 px-4 pb-24">
+      <Toaster position="top-center" />
+      <ConfettiBurst active={showConfetti} />
+
+      <div className="max-w-3xl mx-auto space-y-6">
+        <Link
+          href="/home"
+          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-white transition"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Community Feed
+        </Link>
+
+        {/* Main Capsule Card */}
+        <article className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md rounded-3xl border border-gray-100 dark:border-neutral-800 shadow-lg overflow-hidden">
+          {/* Cover */}
+          <div className="relative h-72 sm:h-80 w-full bg-gradient-to-br from-violet-100 via-indigo-50 to-pink-100 dark:from-violet-950/60 dark:via-neutral-900 dark:to-fuchsia-950/50 overflow-hidden">
+            {capsule.imageSrc && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={capsule.imageSrc}
+                alt={capsule.title}
+                className={`w-full h-full object-cover transition-all duration-700 ${
+                  isLocked || !revealed ? "blur-lg scale-105" : "blur-0 scale-100"
+                }`}
+              />
+            )}
+
+            {/* Badges */}
+            <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/90 dark:bg-neutral-900/90 text-xs font-semibold text-gray-800 dark:text-neutral-200 shadow-sm">
+                {capsule.visibility === "public" ? (
+                  <>
+                    <Globe className="w-3.5 h-3.5 text-violet-600" /> Public
+                  </>
+                ) : (
+                  <>
+                    <Shield className="w-3.5 h-3.5 text-pink-600" /> Private
+                  </>
+                )}
+              </span>
+            </div>
+
+            <div className="absolute top-4 right-4 z-10 bg-white/95 dark:bg-neutral-900/95 px-3 py-1 rounded-full shadow-sm">
+              <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${capsule.mood.color}`}>
+                {capsule.mood.emoji} {capsule.mood.name}
+              </span>
+            </div>
+
+            {/* Locked Overlay */}
+            {isLocked && (
+              <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center text-white text-center p-6">
+                <Lock className="w-10 h-10 mb-2 text-violet-300" />
+                <p className="text-xs uppercase tracking-widest opacity-85 font-semibold">
+                  Time-Locked Until{" "}
+                  {new Date(capsule.unlockAt).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </p>
+                <p className="text-2xl sm:text-3xl font-extrabold mt-2 tabular-nums">
+                  {countdown}
+                </p>
+              </div>
+            )}
+
+            {/* Unlocked but Not Yet Revealed Overlay */}
+            {!isLocked && !revealed && (
+              <div className="absolute inset-0 bg-violet-950/60 backdrop-blur-sm flex flex-col items-center justify-center text-white text-center p-6">
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  <Sparkles className="w-11 h-11 text-amber-300 mb-3" />
+                </motion.div>
+                <h2 className="text-xl font-bold">This Capsule is Ready to Open!</h2>
+                <p className="text-xs text-violet-200 mt-1 mb-5">
+                  Tap below to unseal and reveal the memory inside.
+                </p>
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleReveal}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-violet-900 font-bold text-sm shadow-xl hover:bg-violet-50 transition"
+                >
+                  <Unlock className="w-4 h-4" /> Open Capsule
+                </motion.button>
+              </div>
+            )}
+          </div>
+
+          {/* Body */}
+          <div className="p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-3">
+                <ProfileAvatar src={capsule.creatorAvatar} size={40} />
+                <div>
+                  <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                    {capsule.creator}
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    Sealed on{" "}
+                    {new Date(capsule.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+                {isLocked ? `Opening in ${countdown}` : "Unlocked"}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
+              {capsule.title}
+            </h1>
+
+            {/* Message Content */}
+            <AnimatePresence mode="wait">
+              {!isLocked && revealed ? (
+                <motion.div
+                  key="revealed"
+                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.45 }}
+                  className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-50/70 to-indigo-50/40 dark:from-neutral-800/80 dark:to-neutral-800/40 border border-violet-100 dark:border-neutral-700"
+                >
+                  <p className="text-gray-800 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap text-base">
+                    {capsule.content}
+                  </p>
+                </motion.div>
+              ) : isLocked ? (
+                <div className="p-5 rounded-2xl bg-gray-50 dark:bg-neutral-800/60 border border-gray-100 dark:border-neutral-800 text-center text-sm text-gray-500 dark:text-neutral-400">
+                  The message inside is securely locked on Cloudflare D1 until the
+                  countdown reaches zero.
+                </div>
+              ) : null}
+            </AnimatePresence>
+
+            {/* Action Bar */}
+            <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-neutral-800">
+              <div className="flex items-center gap-5">
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  className={`inline-flex items-center gap-1.5 text-sm font-semibold transition ${
+                    capsule.liked
+                      ? "text-rose-500"
+                      : "text-gray-500 hover:text-rose-500 dark:text-neutral-400"
+                  }`}
+                >
+                  <Heart
+                    className="w-5 h-5"
+                    fill={capsule.liked ? "currentColor" : "none"}
+                  />
+                  <span>{capsule.likesCount}</span>
+                </button>
+
+                <span className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-neutral-400">
+                  <MessageCircle className="w-5 h-5" />
+                  <span>{comments.length}</span>
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-neutral-400">
+                  <Eye className="w-5 h-5" />
+                  <span>{formatViews(capsule.views)}</span>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleBookmark}
+                  className={`p-2 rounded-xl border transition ${
+                    capsule.bookmarked
+                      ? "border-violet-200 bg-violet-50 text-violet-600 dark:border-violet-800 dark:bg-violet-950/60"
+                      : "border-gray-200 dark:border-neutral-700 text-gray-500 hover:text-gray-900 dark:text-neutral-400"
+                  }`}
+                  aria-label="Bookmark"
+                >
+                  <Bookmark
+                    className="w-4 h-4"
+                    fill={capsule.bookmarked ? "currentColor" : "none"}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-neutral-700 text-xs font-semibold text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-800 transition"
+                >
+                  <Share2 className="w-4 h-4" /> Share
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* Comments Section */}
+        <section className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md rounded-3xl border border-gray-100 dark:border-neutral-800 shadow-sm p-6 sm:p-8 space-y-5">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            Comments ({comments.length})
+          </h2>
+
+          <form onSubmit={handlePostComment} className="flex gap-2">
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder="Leave a note for this capsule..."
+              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-400"
+            />
+            <button
+              type="submit"
+              disabled={postingComment || !commentText.trim()}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition"
+            >
+              <Send className="w-4 h-4" /> Post
+            </button>
+          </form>
+
+          {comments.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-6">
+              No comments yet. Be the first to say something!
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {comments.map((cm) => (
+                <div
+                  key={cm.id}
+                  className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50 dark:bg-neutral-800/60"
+                >
+                  <ProfileAvatar src={cm.authorAvatar} size={32} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                        {cm.authorName}
+                      </p>
+                      <span className="text-[11px] text-gray-400">
+                        {new Date(cm.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-neutral-300 mt-0.5 break-words">
+                      {cm.content}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

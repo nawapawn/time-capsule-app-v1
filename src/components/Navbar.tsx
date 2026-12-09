@@ -16,9 +16,12 @@ import {
   Bell,
   X,
   LogIn,
+  Sun,
+  Moon,
 } from "lucide-react";
 import ProfileAvatar from "./ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import type { AppNotification } from "@/types";
 
 interface NavbarProps {
@@ -132,6 +135,7 @@ interface NavItem {
 const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -234,6 +238,15 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
 
         {/* Desktop Right */}
         <div className="hidden md:flex items-center gap-3 ml-auto">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className={headerButtonClass}
+            aria-label="Toggle dark mode"
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            {theme === "dark" ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+          </button>
           {user ? (
             <>
               <button
@@ -276,7 +289,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
       </header>
 
       {/* Desktop Left Sidebar */}
-      <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-30 border-r border-gray-100 bg-white/80 backdrop-blur-sm">
+      <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-30 border-r border-gray-100 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md">
         <div className="pt-4 pb-8 flex justify-center items-center">
           <Logo />
         </div>

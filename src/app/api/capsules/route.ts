@@ -28,6 +28,8 @@ export async function GET(request: Request) {
     const offset = (page - 1) * limit;
     const sort = searchParams.get("sort") === "popular" ? "popular" : "latest";
     const q = (searchParams.get("q") || "").trim();
+    const mood = (searchParams.get("mood") || "").trim();
+    const status = (searchParams.get("status") || "all").trim();
 
     const orderBy =
       sort === "popular" ? "c.views DESC, c.created_at DESC" : "c.created_at DESC";
@@ -41,6 +43,19 @@ export async function GET(request: Request) {
       bindings.push(like, like, like);
     }
 
+    if (mood && mood.toLowerCase() !== "all") {
+      whereClauses.push("LOWER(c.mood) = LOWER(?)");
+      bindings.push(mood);
+    }
+
+    if (status === "locked") {
+      whereClauses.push("c.unlock_at > ?");
+      bindings.push(new Date().toISOString());
+    } else if (status === "unlocked") {
+      whereClauses.push("c.unlock_at <= ?");
+      bindings.push(new Date().toISOString());
+    }
+
     const whereSql = whereClauses.join(" AND ");
     const userId = user?.id ?? "";
 
@@ -50,10 +65,13 @@ export async function GET(request: Request) {
         u.name AS creator_name,
         u.avatar_url AS creator_avatar,
         CASE WHEN b.capsule_id IS NOT NULL THEN 1 ELSE 0 END AS is_bookmarked,
+        CASE WHEN l.capsule_id IS NOT NULL THEN 1 ELSE 0 END AS is_liked,
+        (SELECT COUNT(*) FROM likes lk WHERE lk.capsule_id = c.id) AS like_count,
         (SELECT COUNT(*) FROM comments cm WHERE cm.capsule_id = c.id) AS comment_count
       FROM capsules c
       JOIN users u ON u.id = c.user_id
       LEFT JOIN bookmarks b ON b.capsule_id = c.id AND b.user_id = ?
+      LEFT JOIN likes l ON l.capsule_id = c.id AND l.user_id = ?
       WHERE ${whereSql}
       ORDER BY ${orderBy}
       LIMIT ? OFFSET ?
@@ -61,7 +79,7 @@ export async function GET(request: Request) {
 
     const result = await db
       .prepare(sql)
-      .bind(userId, ...bindings, limit + 1, offset)
+      .bind(userId, userId, ...bindings, limit + 1, offset)
       .all<CapsuleRow>();
 
     const rows = result.results || [];
@@ -126,6 +144,8 @@ export async function POST(request: Request) {
            u.name AS creator_name,
            u.avatar_url AS creator_avatar,
            0 AS is_bookmarked,
+           0 AS is_liked,
+           0 AS like_count,
            0 AS comment_count
          FROM capsules c
          JOIN users u ON u.id = c.user_id

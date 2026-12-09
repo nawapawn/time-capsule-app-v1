@@ -16,6 +16,8 @@ export interface CapsuleRow {
   creator_name: string;
   creator_avatar: string;
   is_bookmarked?: number;
+  is_liked?: number;
+  like_count?: number;
   comment_count?: number;
 }
 
@@ -36,6 +38,8 @@ export function mapCapsuleRow(row: CapsuleRow): Capsule {
     unlockAt: row.unlock_at,
     visibility: row.visibility,
     views: row.views ?? 0,
+    likesCount: row.like_count ?? 0,
+    liked: Boolean(row.is_liked),
     bookmarked: Boolean(row.is_bookmarked),
     isLocked,
     commentCount: row.comment_count ?? 0,

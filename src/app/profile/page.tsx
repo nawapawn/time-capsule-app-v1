@@ -3,12 +3,24 @@
 
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, CalendarDays, Rocket, X, Lock, Trash2 } from "lucide-react";
+import {
+  Clock,
+  CalendarDays,
+  Rocket,
+  X,
+  Lock,
+  Unlock,
+  Trash2,
+  Eye,
+  Archive,
+  ExternalLink,
+} from "lucide-react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import CapsuleCard from "@/components/CapsuleCard";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import { useAuth } from "@/context/AuthContext";
+import { formatCountdown, formatViews } from "@/utils/capsuleUtils";
 import type { Capsule } from "@/types";
 import toast, { Toaster } from "react-hot-toast";
 
@@ -21,6 +33,7 @@ export default function ProfilePage() {
   const [loadingCapsules, setLoadingCapsules] = useState(true);
   const [selectedCapsule, setSelectedCapsule] = useState<Capsule | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [nextCountdown, setNextCountdown] = useState("");
 
   const loadMyCapsules = useCallback(async () => {
     if (!user) {
@@ -46,6 +59,51 @@ export default function ProfilePage() {
       loadMyCapsules();
     }
   }, [authLoading, loadMyCapsules]);
+
+  // Personal Dashboard Stats
+  const stats = useMemo(() => {
+    const now = Date.now();
+    let locked = 0;
+    let unlocked = 0;
+    let totalViews = 0;
+    let nextOpening: Capsule | null = null;
+
+    for (const c of capsules) {
+      totalViews += c.views ?? 0;
+      const unlockTs = new Date(c.unlockAt).getTime();
+      if (unlockTs > now) {
+        locked++;
+        if (
+          !nextOpening ||
+          unlockTs < new Date(nextOpening.unlockAt).getTime()
+        ) {
+          nextOpening = c;
+        }
+      } else {
+        unlocked++;
+      }
+    }
+
+    return {
+      total: capsules.length,
+      locked,
+      unlocked,
+      totalViews,
+      nextOpening,
+    };
+  }, [capsules]);
+
+  useEffect(() => {
+    if (!stats.nextOpening) {
+      setNextCountdown("");
+      return;
+    }
+    const update = () =>
+      setNextCountdown(formatCountdown(stats.nextOpening!.unlockAt));
+    update();
+    const t = setInterval(update, 1000);
+    return () => clearInterval(t);
+  }, [stats.nextOpening]);
 
   const handleDeleteCapsule = async (id: string) => {
     try {
@@ -130,7 +188,7 @@ export default function ProfilePage() {
 
   if (authLoading) {
     return (
-      <main className="min-h-screen bg-white flex items-center justify-center">
+      <main className="min-h-screen bg-white dark:bg-neutral-950 flex items-center justify-center">
         <p className="text-gray-400">Loading profile...</p>
       </main>
     );
@@ -138,14 +196,16 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="min-h-screen bg-white flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Sign in to view your profile</h1>
-        <p className="text-gray-500 mt-2 text-sm">
+      <main className="min-h-screen bg-white dark:bg-neutral-950 flex flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          Sign in to view your profile
+        </h1>
+        <p className="text-gray-500 dark:text-neutral-400 mt-2 text-sm">
           Access your personal Time-Warp Timeline and private capsules with Google.
         </p>
         <Link
           href="/login"
-          className="mt-6 px-6 py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-black transition"
+          className="mt-6 px-6 py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition"
         >
           Continue with Google
         </Link>
@@ -154,7 +214,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-gray-900 relative overflow-hidden px-6 md:pl-24 pt-24 pb-20">
+    <main className="min-h-screen bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 relative overflow-hidden px-6 md:pl-24 pt-24 pb-20 transition-colors">
       <Toaster position="top-center" />
 
       <AnimatePresence>
@@ -168,21 +228,23 @@ export default function ProfilePage() {
 
       <div className="max-w-3xl mx-auto relative z-10 pb-20">
         {/* Profile Header */}
-        <section className="flex flex-col items-center mb-12">
+        <section className="flex flex-col items-center mb-10">
           <motion.div
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-32 h-32 rounded-full bg-gray-50 flex items-center justify-center border border-gray-200 shadow-md overflow-hidden"
+            className="w-32 h-32 rounded-full bg-gray-50 dark:bg-neutral-900 flex items-center justify-center border border-gray-200 dark:border-neutral-800 shadow-md overflow-hidden"
           >
             <Avatar name={user.name} size={120} avatarUrl={user.avatarUrl} />
           </motion.div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold mt-5 text-gray-900">
+          <h1 className="text-3xl sm:text-4xl font-extrabold mt-5 text-gray-900 dark:text-white">
             {user.name}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">{user.email}</p>
+          <p className="text-sm text-gray-500 dark:text-neutral-400 mt-1">
+            {user.email}
+          </p>
           {user.tagline && (
-            <p className="text-md text-gray-500 italic mt-2 text-center max-w-md font-light">
+            <p className="text-md text-gray-500 dark:text-neutral-400 italic mt-2 text-center max-w-md font-light">
               “{user.tagline}”
             </p>
           )}
@@ -190,7 +252,7 @@ export default function ProfilePage() {
           <div className="mt-6 flex gap-3">
             <Link
               href="/profile/edit"
-              className="px-5 py-2.5 rounded-xl bg-white hover:bg-gray-50 text-sm font-medium border border-gray-300 shadow-sm transition text-gray-700"
+              className="px-5 py-2.5 rounded-xl bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800 text-sm font-medium border border-gray-300 dark:border-neutral-700 shadow-sm transition text-gray-700 dark:text-neutral-200"
             >
               Edit Profile
             </Link>
@@ -198,16 +260,69 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-black text-sm font-semibold shadow-md transition text-white inline-flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-gray-900 dark:bg-white hover:opacity-90 text-sm font-semibold shadow-md transition text-white dark:text-gray-900 inline-flex items-center gap-2"
             >
               <Rocket size={16} /> New Capsule
             </button>
           </div>
         </section>
 
+        {/* Personal Dashboard Stats */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          {[
+            { label: "Total Capsules", value: stats.total, icon: Archive, color: "text-violet-600" },
+            { label: "Locked", value: stats.locked, icon: Lock, color: "text-amber-600" },
+            { label: "Unlocked", value: stats.unlocked, icon: Unlock, color: "text-emerald-600" },
+            { label: "Total Views", value: formatViews(stats.totalViews), icon: Eye, color: "text-sky-600" },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={stat.label}
+                className="p-4 rounded-2xl bg-gray-50/80 dark:bg-neutral-900/80 border border-gray-100 dark:border-neutral-800 flex flex-col gap-1"
+              >
+                <Icon className={`w-4 h-4 ${stat.color}`} />
+                <span className="text-2xl font-extrabold text-gray-900 dark:text-white">
+                  {stat.value}
+                </span>
+                <span className="text-xs text-gray-500 dark:text-neutral-400">
+                  {stat.label}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* Next Capsule Opening Highlight */}
+        {stats.nextOpening && (
+          <Link
+            href={`/capsule/${stats.nextOpening.id}`}
+            className="block mb-10 p-5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/20 hover:opacity-95 transition"
+          >
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div>
+                <p className="text-xs uppercase tracking-wider font-semibold text-violet-200">
+                  Next Capsule Opening
+                </p>
+                <h3 className="text-lg font-bold mt-0.5">
+                  {stats.nextOpening.title}
+                </h3>
+              </div>
+              <div className="text-right">
+                <p className="text-xl font-extrabold tabular-nums">
+                  {nextCountdown}
+                </p>
+                <p className="text-xs text-violet-200">
+                  {new Date(stats.nextOpening.unlockAt).toLocaleDateString()}
+                </p>
+              </div>
+            </div>
+          </Link>
+        )}
+
         {/* Time-Warp Timeline */}
         <section className="mt-10">
-          <h2 className="text-xl font-semibold mb-6 flex items-center gap-3 border-b border-gray-200 pb-2">
+          <h2 className="text-xl font-semibold mb-6 flex items-center gap-3 border-b border-gray-200 dark:border-neutral-800 pb-2">
             <CalendarDays size={20} className="text-violet-600" /> Time-Warp Timeline
           </h2>
 
@@ -225,14 +340,14 @@ export default function ProfilePage() {
                       left: `${(item.position * 100).toFixed(2)}%`,
                       transform: "translateX(-50%)",
                     }}
-                    className="absolute text-xs font-bold text-gray-700"
+                    className="absolute text-xs font-bold text-gray-700 dark:text-neutral-300"
                   >
                     {item.year}
                   </div>
                 ))}
               </div>
 
-              <div className="absolute top-1/2 left-4 right-4 h-[2px] -translate-y-1/2 bg-gray-200" />
+              <div className="absolute top-1/2 left-4 right-4 h-[2px] -translate-y-1/2 bg-gray-200 dark:bg-neutral-800" />
 
               <div className="absolute inset-x-4 top-1/2">
                 {positionedCapsules.map((capsule) => {
@@ -252,8 +367,8 @@ export default function ProfilePage() {
                       }}
                       className="flex flex-col items-center group cursor-pointer absolute -top-2.5 z-20"
                     >
-                      <span className="w-5 h-5 rounded-full bg-violet-600 border-2 border-white shadow-md group-hover:scale-125 transition" />
-                      <span className="text-[11px] font-medium text-gray-500 group-hover:text-violet-600 mt-1 whitespace-nowrap">
+                      <span className="w-5 h-5 rounded-full bg-violet-600 border-2 border-white dark:border-neutral-950 shadow-md group-hover:scale-125 transition" />
+                      <span className="text-[11px] font-medium text-gray-500 dark:text-neutral-400 group-hover:text-violet-600 mt-1 whitespace-nowrap">
                         {label}
                       </span>
                     </button>
@@ -266,13 +381,13 @@ export default function ProfilePage() {
 
         {/* My Capsules List */}
         <section className="mt-10">
-          <h2 className="text-xl font-semibold mb-6 flex items-center gap-3 border-b border-gray-200 pb-2">
+          <h2 className="text-xl font-semibold mb-6 flex items-center gap-3 border-b border-gray-200 dark:border-neutral-800 pb-2">
             <Clock size={20} className="text-violet-600" /> My Capsules ({capsules.length})
           </h2>
 
           {loadingCapsules ? (
             <div className="space-y-4">
-              <div className="h-56 rounded-2xl bg-gray-100 animate-pulse" />
+              <div className="h-56 rounded-2xl bg-gray-100 dark:bg-neutral-900 animate-pulse" />
             </div>
           ) : capsules.length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-8">
@@ -298,14 +413,14 @@ export default function ProfilePage() {
       <AnimatePresence>
         {selectedCapsule && (
           <motion.div
-            className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedCapsule(null)}
           >
             <motion.div
-              className="rounded-3xl p-7 max-w-md w-full relative bg-white border border-gray-100 shadow-2xl"
+              className="rounded-3xl p-7 max-w-md w-full relative bg-white dark:bg-neutral-900 border border-gray-100 dark:border-neutral-800 shadow-2xl"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -313,17 +428,17 @@ export default function ProfilePage() {
             >
               <button
                 aria-label="Close modal"
-                className="absolute top-4 right-4 text-gray-500 hover:text-gray-900 transition"
+                className="absolute top-4 right-4 text-gray-500 hover:text-gray-900 dark:hover:text-white transition"
                 onClick={() => setSelectedCapsule(null)}
               >
                 <X size={22} />
               </button>
 
-              <h3 className="text-2xl font-bold mb-2 text-violet-700 pr-6">
+              <h3 className="text-2xl font-bold mb-2 text-violet-700 dark:text-violet-400 pr-6">
                 {selectedCapsule.title}
               </h3>
 
-              <div className="flex items-center gap-3 text-xs text-gray-500 mb-4 border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-neutral-400 mb-4 border-b border-gray-100 dark:border-neutral-800 pb-3">
                 <span>
                   {selectedCapsule.isLocked ? "LOCKED until:" : "UNLOCKED on:"}{" "}
                   {new Date(selectedCapsule.unlockAt).toLocaleDateString("en-US", {
@@ -344,29 +459,36 @@ export default function ProfilePage() {
               </div>
 
               {selectedCapsule.isLocked ? (
-                <div className="bg-amber-50 p-5 rounded-2xl flex flex-col items-center justify-center text-amber-800 font-semibold border border-amber-200 mt-2 text-center">
+                <div className="bg-amber-50 dark:bg-amber-950/40 p-5 rounded-2xl flex flex-col items-center justify-center text-amber-800 dark:text-amber-200 font-semibold border border-amber-200 dark:border-amber-900 mt-2 text-center">
                   <Lock size={24} className="mb-2" />
                   <p className="text-base">Contents are securely time-locked.</p>
-                  <p className="text-xs font-normal text-amber-700 mt-1">
+                  <p className="text-xs font-normal mt-1 opacity-80">
                     Check back on{" "}
                     {new Date(selectedCapsule.unlockAt).toLocaleString()}
                   </p>
                 </div>
               ) : (
                 <div className="mt-2 max-h-72 overflow-y-auto">
-                  <p className="text-gray-700 text-sm whitespace-pre-wrap leading-relaxed">
+                  <p className="text-gray-700 dark:text-neutral-300 text-sm whitespace-pre-wrap leading-relaxed">
                     {selectedCapsule.content}
                   </p>
                 </div>
               )}
 
-              <div className="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+              <div className="mt-6 pt-4 border-t border-gray-100 dark:border-neutral-800 flex items-center justify-between">
+                <Link
+                  href={`/capsule/${selectedCapsule.id}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline"
+                >
+                  <ExternalLink className="w-4 h-4" /> Open Full Page
+                </Link>
+
                 <button
                   type="button"
                   onClick={() => handleDeleteCapsule(selectedCapsule.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-2 rounded-lg transition"
                 >
-                  <Trash2 className="w-4 h-4" /> Delete Capsule
+                  <Trash2 className="w-4 h-4" /> Delete
                 </button>
               </div>
             </motion.div>

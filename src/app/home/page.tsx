@@ -6,6 +6,7 @@ import FeedCapsuleCard from "@/components/Home/FeedCapsuleCard";
 import PopularMemories from "@/components/Home/PopularMemories";
 import ShareButton from "@/components/Home/ShareButton";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
+import CapsuleFilterBar from "@/components/CapsuleFilterBar";
 import { useCapsule } from "@/context/CapsuleContext";
 import { useAuth } from "@/context/AuthContext";
 import type { Capsule } from "@/types";
@@ -22,13 +23,32 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+
+  const [selectedMood, setSelectedMood] = useState("all");
+  const [status, setStatus] = useState<"all" | "locked" | "unlocked">("all");
+  const [sort, setSort] = useState<"latest" | "popular">("latest");
+
   const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  const buildQuery = useCallback(
+    (pageNum: number) => {
+      const params = new URLSearchParams({
+        page: String(pageNum),
+        limit: "10",
+        sort,
+        status,
+      });
+      if (selectedMood !== "all") params.set("mood", selectedMood);
+      return params.toString();
+    },
+    [selectedMood, status, sort]
+  );
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
     try {
       const [feedRes, popularRes] = await Promise.all([
-        fetch("/api/capsules?page=1&limit=10", { cache: "no-store" }),
+        fetch(`/api/capsules?${buildQuery(1)}`, { cache: "no-store" }),
         fetch("/api/capsules?page=1&limit=8&sort=popular", { cache: "no-store" }),
       ]);
 
@@ -51,7 +71,7 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [setFeedData]);
+  }, [buildQuery, setFeedData]);
 
   useEffect(() => {
     loadInitialData();
@@ -61,7 +81,7 @@ export default function HomePage() {
     if (loading || !hasMore) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/capsules?page=${page}&limit=10`, {
+      const res = await fetch(`/api/capsules?${buildQuery(page)}`, {
         cache: "no-store",
       });
       if (res.ok) {
@@ -75,7 +95,7 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [loading, hasMore, page, setFeedData]);
+  }, [loading, hasMore, page, buildQuery, setFeedData]);
 
   useEffect(() => {
     const el = loadMoreRef.current;
@@ -100,7 +120,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col pt-16 md:pl-20 px-4 pb-20 relative">
+    <div className="min-h-screen bg-white dark:bg-neutral-950 flex flex-col pt-16 md:pl-20 px-4 pb-20 relative transition-colors">
       <Toaster position="top-center" />
 
       {showCreateModal && (
@@ -127,6 +147,20 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Filter Bar */}
+      <div className="w-full flex justify-center mt-6">
+        <div className="w-full max-w-3xl">
+          <CapsuleFilterBar
+            selectedMood={selectedMood}
+            onMoodChange={setSelectedMood}
+            status={status}
+            onStatusChange={setStatus}
+            sort={sort}
+            onSortChange={setSort}
+          />
+        </div>
+      </div>
+
       {/* Community Feed */}
       <section className="w-full mt-6 flex justify-center">
         <div className="grid grid-cols-1 gap-6 w-full max-w-3xl">
@@ -135,21 +169,21 @@ export default function HomePage() {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-72 w-full rounded-2xl bg-gray-100 animate-pulse"
+                  className="h-72 w-full rounded-2xl bg-gray-100 dark:bg-neutral-900 animate-pulse"
                 />
               ))}
             </>
           )}
 
           {!loading && feedData.length === 0 && (
-            <div className="text-center py-20 px-6 bg-gray-50 rounded-3xl border border-gray-100">
+            <div className="text-center py-20 px-6 bg-gray-50 dark:bg-neutral-900 rounded-3xl border border-gray-100 dark:border-neutral-800">
               <Rocket className="w-12 h-12 text-violet-500 mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-gray-900">
-                No public capsules yet
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                No matching capsules yet
               </h2>
-              <p className="text-gray-500 text-sm mt-2 max-w-md mx-auto">
-                Be the first to seal a public memory capsule and share the
-                countdown with the community.
+              <p className="text-gray-500 dark:text-neutral-400 text-sm mt-2 max-w-md mx-auto">
+                Try adjusting your filters or seal a new public memory capsule to
+                share with the community.
               </p>
               <button
                 type="button"
@@ -157,9 +191,9 @@ export default function HomePage() {
                   if (!user) window.location.href = "/login";
                   else setShowCreateModal(true);
                 }}
-                className="mt-6 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-black transition"
+                className="mt-6 px-5 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition"
               >
-                Create First Capsule
+                Create Capsule
               </button>
             </div>
           )}

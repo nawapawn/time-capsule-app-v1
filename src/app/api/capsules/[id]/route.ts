@@ -21,14 +21,17 @@ export async function GET(
            u.name AS creator_name,
            u.avatar_url AS creator_avatar,
            CASE WHEN b.capsule_id IS NOT NULL THEN 1 ELSE 0 END AS is_bookmarked,
+           CASE WHEN l.capsule_id IS NOT NULL THEN 1 ELSE 0 END AS is_liked,
+           (SELECT COUNT(*) FROM likes lk WHERE lk.capsule_id = c.id) AS like_count,
            (SELECT COUNT(*) FROM comments cm WHERE cm.capsule_id = c.id) AS comment_count
          FROM capsules c
          JOIN users u ON u.id = c.user_id
          LEFT JOIN bookmarks b ON b.capsule_id = c.id AND b.user_id = ?
+         LEFT JOIN likes l ON l.capsule_id = c.id AND l.user_id = ?
          WHERE c.id = ?
          LIMIT 1`
       )
-      .bind(userId, id)
+      .bind(userId, userId, id)
       .first<CapsuleRow>();
 
     if (!row) {

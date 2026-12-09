@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import { AuthProvider } from "@/context/AuthContext";
 import { CapsuleProvider } from "@/context/CapsuleContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import "./globals.css";
 
 const NO_NAVBAR_PATHS = ["/", "/login", "/signup"];
@@ -18,27 +19,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const shouldShowNavbar = !NO_NAVBAR_PATHS.includes(pathname);
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/export-removebg-preview.png" type="image/png" />
         <link rel="shortcut icon" href="/export-removebg-preview.png" type="image/png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Memory Capsule — Seal Moments for the Future</title>
       </head>
-      <body className="antialiased">
-        <AuthProvider>
-          <CapsuleProvider>
-            {shouldShowNavbar && (
-              <Navbar onOpenCreateCapsule={() => setShowCreateCapsule(true)} />
-            )}
+      <body className="antialiased bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 transition-colors duration-200">
+        <ThemeProvider>
+          <AuthProvider>
+            <CapsuleProvider>
+              {shouldShowNavbar && (
+                <Navbar onOpenCreateCapsule={() => setShowCreateCapsule(true)} />
+              )}
 
-            {children}
+              {children}
 
-            {showCreateCapsule && (
-              <CreateCapsuleForm onClose={() => setShowCreateCapsule(false)} />
-            )}
-          </CapsuleProvider>
-        </AuthProvider>
+              {showCreateCapsule && (
+                <CreateCapsuleForm onClose={() => setShowCreateCapsule(false)} />
+              )}
+            </CapsuleProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
