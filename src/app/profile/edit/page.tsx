@@ -173,11 +173,11 @@ export default function EditProfilePage() {
           />
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex items-center justify-between pt-2 gap-3">
           <button
             type="button"
             onClick={() => router.push("/profile")}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl border border-[#E9E7F2] text-sm font-semibold text-[#111827] hover:bg-[#F7F6FC] transition"
           >
             <X className="w-4 h-4" /> Cancel
           </button>
@@ -185,14 +185,14 @@ export default function EditProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-black transition disabled:opacity-50"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#7657E8] hover:bg-[#6546D6] text-white text-sm font-semibold transition disabled:opacity-50"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Save className="w-4 h-4" />
             )}
-            Save
+            Save Changes
           </button>
         </div>
       </form>

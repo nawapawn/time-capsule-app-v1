@@ -23,7 +23,7 @@ export default function CapsuleFilterBar({
   onSortChange,
 }: CapsuleFilterBarProps) {
   return (
-    <div className="w-full space-y-3 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md p-4 rounded-2xl border border-gray-100 dark:border-neutral-800 shadow-sm">
+    <div className="w-full space-y-3 bg-white dark:bg-neutral-900 p-4 rounded-[18px] border border-[#E9E7F2] dark:border-neutral-800 shadow-sm">
       {/* Row 1: Status & Sort */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-gray-100 dark:bg-neutral-800">
@@ -87,10 +87,10 @@ export default function CapsuleFilterBar({
         <button
           type="button"
           onClick={() => onMoodChange("all")}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition ${
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition ${
             selectedMood === "all"
-              ? "bg-violet-600 text-white shadow-sm"
-              : "bg-gray-100 dark:bg-neutral-800 text-gray-600 dark:text-neutral-300 hover:bg-gray-200 dark:hover:bg-neutral-700"
+              ? "bg-[#7657E8] text-white shadow-sm"
+              : "bg-[#F7F6FC] dark:bg-neutral-800 text-[#6B7280] dark:text-neutral-300 hover:bg-[#F1EDFF] hover:text-[#7657E8]"
           }`}
         >
           All Moods
@@ -102,10 +102,10 @@ export default function CapsuleFilterBar({
               key={m.name}
               type="button"
               onClick={() => onMoodChange(m.name)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition ${
                 active
-                  ? "bg-violet-600 text-white shadow-sm"
-                  : "bg-gray-100 dark:bg-neutral-800 text-gray-600 dark:text-neutral-300 hover:bg-gray-200 dark:hover:bg-neutral-700"
+                  ? "bg-[#7657E8] text-white shadow-sm"
+                  : "bg-[#F7F6FC] dark:bg-neutral-800 text-[#6B7280] dark:text-neutral-300 hover:bg-[#F1EDFF] hover:text-[#7657E8]"
               }`}
             >
               {m.emoji} {m.name}
