@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
@@ -24,111 +23,12 @@ import ProfileAvatar from "./ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import type { AppNotification } from "@/types";
+import BrandLogo from "./Navigation/BrandLogo";
+import NotificationDrawer from "./Navigation/NotificationDrawer";
 
 interface NavbarProps {
   onOpenCreateCapsule?: () => void;
 }
-
-const Logo = () => (
-  <Link
-    href="/"
-    className="cursor-pointer inline-flex items-center justify-center rounded-xl p-1 hover:scale-105 active:scale-95 transition-transform"
-    aria-label="Memory Capsule Home"
-    title="Memory Capsule Home"
-  >
-    <Image
-      src="/export-removebg-preview.png"
-      alt="Memory Capsule Logo"
-      width={40}
-      height={40}
-      className="w-10 h-10 object-contain"
-    />
-  </Link>
-);
-
-interface NotificationModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  notifications: AppNotification[];
-}
-
-const NotificationModal = ({
-  isOpen,
-  onClose,
-  notifications,
-}: NotificationModalProps) => (
-  <>
-    <div
-      className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${
-        isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-      }`}
-      onClick={onClose}
-      aria-hidden="true"
-    />
-
-    <div
-      className={`fixed top-1/2 left-1/2 z-50 w-11/12 max-w-md max-h-[80vh] bg-white rounded-2xl shadow-2xl p-5 flex flex-col transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-        isOpen
-          ? "opacity-100 scale-100"
-          : "opacity-0 scale-95 pointer-events-none"
-      }`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Notifications Modal"
-    >
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Notifications</h2>
-        <button
-          onClick={onClose}
-          className="p-1.5 rounded-lg hover:bg-gray-100 transition text-gray-600"
-          aria-label="Close Notifications Modal"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-
-      {notifications.length === 0 ? (
-        <p className="text-gray-400 text-center py-12 text-sm">
-          No notifications yet.
-        </p>
-      ) : (
-        <div className="flex-1 overflow-y-auto pr-1 space-y-2">
-          {notifications.map((n) => (
-            <div
-              key={n.id}
-              className={`p-3.5 rounded-xl border transition cursor-pointer hover:shadow-sm ${
-                n.isRead
-                  ? "bg-white border-gray-100"
-                  : "bg-violet-50/60 border-violet-100"
-              }`}
-              onClick={onClose}
-            >
-              {n.href ? (
-                <Link href={n.href}>
-                  <p className="font-semibold text-gray-900 text-sm">
-                    {n.title}
-                  </p>
-                  <p className="text-gray-600 text-xs mt-0.5">
-                    {n.description}
-                  </p>
-                </Link>
-              ) : (
-                <>
-                  <p className="font-semibold text-gray-900 text-sm">
-                    {n.title}
-                  </p>
-                  <p className="text-gray-600 text-xs mt-0.5">
-                    {n.description}
-                  </p>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  </>
-);
 
 interface NavItem {
   name: string;
@@ -301,7 +201,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
 
         {/* Mobile Center Logo */}
         <div className="md:hidden flex-1 flex justify-center absolute left-1/2 transform -translate-x-1/2">
-          <Logo />
+          <BrandLogo />
         </div>
 
         {/* Desktop Right */}
@@ -366,7 +266,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
       {/* Desktop Left Sidebar */}
       <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-40 border-r border-gray-100 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md">
         <div className="pt-4 pb-8 flex justify-center items-center">
-          <Logo />
+          <BrandLogo />
         </div>
         <div className="flex flex-col gap-7 items-center justify-center flex-1">
           {navItems.map((item) => {
@@ -475,7 +375,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
         <div>
           <div className="flex items-center justify-between pb-4 border-b border-[#F3F2F8] dark:border-neutral-800">
             <div className="flex items-center gap-2">
-              <Logo />
+              <BrandLogo />
               <span className="font-bold text-gray-900 dark:text-white text-base">
                 Memory Capsule
               </span>
@@ -552,7 +452,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
         </div>
       </aside>
 
-      <NotificationModal
+      <NotificationDrawer
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         notifications={notifications}
