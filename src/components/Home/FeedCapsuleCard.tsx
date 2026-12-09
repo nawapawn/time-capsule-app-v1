@@ -529,20 +529,28 @@ const FeedCapsuleCard: React.FC<Props> = ({
             )}
           </Link>
 
-          {/* C. Capsule Lock Effect Overlay (Custom Glowing Purple Lock Badge) */}
+          {/* C. Capsule Lock Effect Overlay (Crisp Edge-to-Edge Lavender Seal & Light Beam) */}
           {isLocked && (
             <Link
               href={`/capsule/${capsule.id}`}
-              className="absolute inset-0 z-10 bg-[#7657E8]/20 backdrop-blur-[3px] flex flex-col items-center justify-center p-3"
+              className="absolute inset-0 z-10 bg-gradient-to-b from-[#1e103c]/20 via-[#7657E8]/25 to-[#1e103c]/35 backdrop-blur-[4px] flex flex-col items-center justify-center overflow-hidden"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/glowing-lock-badge.webp"
-                alt="Time-locked capsule"
-                className="w-[88%] max-w-[360px] h-auto object-contain drop-shadow-[0_0_20px_rgba(118,87,232,0.55)] mc-lock-seal pointer-events-none select-none"
-              />
-              <span className="mt-2 text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_6px_rgba(17,24,39,0.65)] tracking-wide">
-                ✨ This memory is still locked ✨
+              {/* Soft Horizontal Lavender Light Beam stretching edge-to-edge */}
+              <div className="relative w-full flex items-center justify-center">
+                <div className="absolute inset-x-0 h-10 bg-gradient-to-r from-transparent via-[#C9BDF5]/45 to-transparent blur-md pointer-events-none" />
+                <div className="absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-white/60 to-transparent pointer-events-none" />
+
+                {/* Pulsing Lavender Seal */}
+                <div className="relative flex items-center justify-center">
+                  <span className="mc-lock-ring absolute w-16 h-16 rounded-full border-2 border-white/60" />
+                  <div className="mc-lock-seal relative w-16 h-16 rounded-full bg-gradient-to-br from-[#8B6FF0] to-[#6546D6] ring-4 ring-white/35 shadow-[0_0_28px_rgba(118,87,232,0.75)] text-white flex items-center justify-center">
+                    <Lock className="w-7 h-7" />
+                  </div>
+                </div>
+              </div>
+
+              <span className="mt-4 px-3.5 py-1 rounded-full bg-[#111827]/45 backdrop-blur-md border border-white/20 text-xs font-semibold text-white tracking-wide">
+                This memory is still locked
               </span>
             </Link>
           )}
