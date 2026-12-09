@@ -31,6 +31,7 @@ import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import SwipeableCommentItem from "@/components/SwipeableCommentItem";
 import TranslateButton from "@/components/TranslateButton";
+import GlowingLockBadge from "@/components/GlowingLockBadge";
 import { useAuth } from "@/context/AuthContext";
 
 export default function CapsuleDetailPage() {
@@ -45,6 +46,7 @@ export default function CapsuleDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState("");
   const [revealed, setRevealed] = useState(false);
+  const [isUnlockingAnim, setIsUnlockingAnim] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -279,7 +281,9 @@ export default function CapsuleDetailPage() {
                 src={capsule.imageSrc}
                 alt={capsule.title}
                 className={`w-full h-full object-cover transition-all duration-700 ${
-                  isLocked || !revealed ? "blur-lg scale-105" : "blur-0 scale-100"
+                  isLocked || (!revealed && !isUnlockingAnim)
+                    ? "blur-[24px] scale-[1.14] brightness-90"
+                    : "blur-0 scale-100"
                 }`}
               />
             )}
@@ -307,44 +311,57 @@ export default function CapsuleDetailPage() {
 
             {/* Locked Overlay */}
             {isLocked && (
-              <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center text-white text-center p-6">
-                <Lock className="w-10 h-10 mb-2 text-violet-300" />
-                <p className="text-xs uppercase tracking-widest opacity-85 font-semibold">
-                  Time-Locked Until{" "}
-                  {new Date(capsule.unlockAt).toLocaleDateString("en-US", {
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </p>
-                <p className="text-2xl sm:text-3xl font-extrabold mt-2 tabular-nums">
-                  {countdown}
-                </p>
+              <div className="absolute inset-0 z-10 bg-gradient-to-b from-[#1e103c]/40 via-[#7657E8]/30 to-[#1e103c]/55 backdrop-blur-[12px] flex flex-col items-center justify-center text-white text-center overflow-hidden">
+                <GlowingLockBadge className="w-full max-w-full" />
+                <div className="mt-1 sm:mt-2 flex flex-col items-center gap-1 px-4">
+                  <span className="px-3.5 py-1 rounded-full bg-[#111827]/50 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-white tracking-wide">
+                    Time-Locked Until{" "}
+                    {new Date(capsule.unlockAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <p className="text-sm sm:text-base font-extrabold tabular-nums text-violet-100 drop-shadow">
+                    {countdown}
+                  </p>
+                </div>
               </div>
             )}
 
-            {/* Unlocked but Not Yet Revealed Overlay */}
+            {/* Unlocked but Not Yet Revealed Overlay (Cinematic SVG Unlock Effect) */}
             {!isLocked && !revealed && (
-              <div className="absolute inset-0 bg-violet-950/60 backdrop-blur-sm flex flex-col items-center justify-center text-white text-center p-6">
-                <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
-                  <Sparkles className="w-11 h-11 text-amber-300 mb-3" />
-                </motion.div>
-                <h2 className="text-xl font-bold">This Capsule is Ready to Open!</h2>
-                <p className="text-xs text-violet-200 mt-1 mb-5">
-                  Tap below to unseal and reveal the memory inside.
-                </p>
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleReveal}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-violet-900 font-bold text-sm shadow-xl hover:bg-violet-50 transition"
-                >
-                  <Unlock className="w-4 h-4" /> Open Capsule
-                </motion.button>
+              <div
+                className={`absolute inset-0 z-10 flex flex-col items-center justify-center text-white text-center overflow-hidden transition-all duration-700 ${
+                  isUnlockingAnim
+                    ? "bg-transparent backdrop-blur-0 pointer-events-none"
+                    : "bg-gradient-to-b from-[#1e103c]/35 via-[#7657E8]/30 to-[#1e103c]/45 backdrop-blur-[12px]"
+                }`}
+              >
+                <GlowingLockBadge
+                  className="w-full max-w-full"
+                  canUnlock={true}
+                  onUnlockStart={() => setIsUnlockingAnim(true)}
+                  onUnlockComplete={() => {
+                    setIsUnlockingAnim(false);
+                    try {
+                      const raw = localStorage.getItem("mc_revealed_capsules");
+                      const revealedIds: string[] = raw ? JSON.parse(raw) : [];
+                      if (!revealedIds.includes(capsule.id)) {
+                        revealedIds.push(capsule.id);
+                        localStorage.setItem("mc_revealed_capsules", JSON.stringify(revealedIds));
+                      }
+                    } catch {
+                      // ignore storage errors
+                    }
+                    handleReveal();
+                  }}
+                />
+                {!isUnlockingAnim && (
+                  <span className="mt-1 sm:mt-2 px-4 py-1.5 rounded-full bg-[#7657E8]/90 backdrop-blur-md border border-white/30 text-xs font-semibold text-white tracking-wide shadow-[0_0_20px_rgba(118,87,232,0.65)] pointer-events-none animate-pulse">
+                    Tap lock to unlock your memory
+                  </span>
+                )}
               </div>
             )}
           </div>
