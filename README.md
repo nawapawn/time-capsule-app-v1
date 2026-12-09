@@ -228,14 +228,16 @@ Implement a complete Mobile Responsive experience (360px–430px) while preservi
 
 ---
 
-## 👩‍💻 ผู้พัฒนาและช่องทางติดต่อ (Author & Contact)
+## 👥 คณะผู้พัฒนา (งานกลุ่ม สมาชิก 4 คน)
 
-**นวพร อินธิแสง (Nawapawn Inthisang)**
+โปรเจกต์ **Memory Capsule** เป็นผลงานกลุ่มพัฒนาโดยสมาชิกจำนวน **4 คน**
 
-- **GitHub:** [github.com/nawapawn/time-capsule-app-v1](https://github.com/nawapawn/time-capsule-app-v1)
-- **Facebook:** [นวพร อินธิแสง](https://www.facebook.com/nawapawn.inthisang?locale=th_TH)
-- **Instagram:** [@chominnn](https://www.instagram.com/chominnn/)
-- **โทร:** [099-174-7968](tel:0991747968)
+1. **นวพร อินธิแสง (Nawapawn Inthisang)** — [Facebook](https://www.facebook.com/nawapawn.inthisang?locale=th_TH) · [IG @chominnn](https://www.instagram.com/chominnn/) · [099-174-7968](tel:0991747968)
+2. **สมาชิกคนที่ 2** *(เพิ่มชื่อ-นามสกุล)*
+3. **สมาชิกคนที่ 3** *(เพิ่มชื่อ-นามสกุล)*
+4. **สมาชิกคนที่ 4** *(เพิ่มชื่อ-นามสกุล)*
+
+- **GitHub Repository:** [github.com/nawapawn/time-capsule-app-v1](https://github.com/nawapawn/time-capsule-app-v1)
 
 ---
 
