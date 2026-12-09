@@ -97,6 +97,13 @@ const IMAGE_SIZE_OPTIONS: { value: ImageSizeOption; label: string }[] = [
 
 const QUICK_CUSTOM_EMOJIS = ["✨", "🥹", "💜", "🔥", "🌿", "🎉", "🌙", "☕"];
 
+const EMOJI_CATEGORIES: Record<string, string[]> = {
+  Mood: ["😄", "🥹", "🥰", "😌", "🤩", "😎", "🥳", "🥺", "😢", "😭", "😴", "🤯", "🤔", "🫠", "🫶", "🙏"],
+  Hearts: ["💜", "💖", "💗", "💓", "❤️", "🤍", "🖤", "🧡", "💛", "💚", "💙", "💕", "✨", "💫", "⭐", "🌟"],
+  Vibes: ["🌙", "☀️", "🌈", "🌸", "🌿", "🍀", "🌊", "🔥", "⚡", "❄️", "☁️", "🌻", "🦋", "🕊️", "🌌", "🎇"],
+  Life: ["☕", "🍵", "🎂", "🍰", "🎵", "🎧", "📸", "🎓", "✈️", "🚗", "🏡", "📚", "💻", "🎨", "🎉", "🚀"],
+};
+
 export default function CreateCapsuleForm({
   editCapsuleId,
   onCreate,
@@ -112,6 +119,8 @@ export default function CreateCapsuleForm({
   const [isCustomMood, setIsCustomMood] = useState(false);
   const [customEmoji, setCustomEmoji] = useState("✨");
   const [customMoodText, setCustomMoodText] = useState("");
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [emojiTab, setEmojiTab] = useState<string>("Mood");
   const [unlockDate, setUnlockDate] = useState<Date>(() =>
     getDefaultUnlockDate()
   );
@@ -520,14 +529,15 @@ export default function CreateCapsuleForm({
                 {isCustomMood && (
                   <div className="mt-3 p-3 rounded-xl bg-[#FAFAFD] border border-[#E9E7F2] space-y-2.5">
                     <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={customEmoji}
-                        onChange={(e) => setCustomEmoji(e.target.value.slice(0, 4))}
-                        aria-label="Custom mood emoji"
-                        placeholder="✨"
-                        className="w-12 text-center py-2 rounded-xl border border-[#E9E7F2] bg-[#FFFFFF] text-base focus:outline-none focus:border-[#7657E8]"
-                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowEmojiPicker((prev) => !prev)}
+                        title="Choose emoji"
+                        aria-label="Choose custom mood emoji"
+                        className="w-12 h-10 rounded-xl border border-[#E9E7F2] hover:border-[#7657E8] bg-[#FFFFFF] text-lg flex items-center justify-center transition shrink-0"
+                      >
+                        {customEmoji || "✨"}
+                      </button>
                       <input
                         type="text"
                         value={customMoodText}
@@ -536,23 +546,83 @@ export default function CreateCapsuleForm({
                         className="flex-1 px-3 py-2 rounded-xl border border-[#E9E7F2] bg-[#FFFFFF] text-xs sm:text-sm text-[#111827] placeholder-[#B8B6C5] focus:outline-none focus:border-[#7657E8]"
                       />
                     </div>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] text-[#6B7280] mr-1">Quick emoji:</span>
-                      {QUICK_CUSTOM_EMOJIS.map((em) => (
-                        <button
-                          key={em}
-                          type="button"
-                          onClick={() => setCustomEmoji(em)}
-                          className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition ${
-                            customEmoji === em
-                              ? "bg-[#F1EDFF] ring-1 ring-[#7657E8]"
-                              : "hover:bg-[#F1EDFF]/60"
-                          }`}
-                        >
-                          {em}
-                        </button>
-                      ))}
+
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span className="text-[11px] text-[#6B7280] mr-1">Quick:</span>
+                        {QUICK_CUSTOM_EMOJIS.map((em) => (
+                          <button
+                            key={em}
+                            type="button"
+                            onClick={() => setCustomEmoji(em)}
+                            className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition ${
+                              customEmoji === em
+                                ? "bg-[#F1EDFF] ring-1 ring-[#7657E8]"
+                                : "hover:bg-[#F1EDFF]/60"
+                            }`}
+                          >
+                            {em}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowEmojiPicker((prev) => !prev)}
+                        className="text-[11px] font-semibold text-[#7657E8] hover:underline"
+                      >
+                        {showEmojiPicker ? "Hide emojis" : "More emojis ▾"}
+                      </button>
                     </div>
+
+                    {showEmojiPicker && (
+                      <div className="p-2.5 rounded-xl bg-white border border-[#E9E7F2] space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1">
+                            {Object.keys(EMOJI_CATEGORIES).map((cat) => (
+                              <button
+                                key={cat}
+                                type="button"
+                                onClick={() => setEmojiTab(cat)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+                                  emojiTab === cat
+                                    ? "bg-[#7657E8] text-white"
+                                    : "text-[#6B7280] hover:bg-[#F1EDFF]"
+                                }`}
+                              >
+                                {cat}
+                              </button>
+                            ))}
+                          </div>
+                          <input
+                            type="text"
+                            value={customEmoji}
+                            onChange={(e) => setCustomEmoji(e.target.value.slice(0, 4))}
+                            placeholder="Any"
+                            aria-label="Type any emoji"
+                            className="w-12 text-center py-1 rounded-lg border border-[#E9E7F2] text-sm focus:outline-none focus:border-[#7657E8]"
+                          />
+                        </div>
+                        <div className="grid grid-cols-8 gap-1">
+                          {(EMOJI_CATEGORIES[emojiTab] || []).map((em) => (
+                            <button
+                              key={em}
+                              type="button"
+                              onClick={() => {
+                                setCustomEmoji(em);
+                                setShowEmojiPicker(false);
+                              }}
+                              className={`h-8 rounded-lg text-base flex items-center justify-center transition ${
+                                customEmoji === em
+                                  ? "bg-[#F1EDFF] ring-1 ring-[#7657E8]"
+                                  : "hover:bg-[#F5F2FF]"
+                              }`}
+                            >
+                              {em}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
