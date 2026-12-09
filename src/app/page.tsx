@@ -801,14 +801,40 @@ export default function ProductLandingPage() {
             สาขาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            {["6704101341", "6704101356", "6704101393", "6704101406"].map((sid) => (
-              <span
-                key={sid}
-                className="px-3.5 py-1.5 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 border border-[#E9E7F2] dark:border-violet-800/60 text-[#7657E8] dark:text-violet-300 text-xs sm:text-sm font-bold tabular-nums"
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
+            {[
+              { id: "6704101341", name: "นวพร อินธิแสง", contactLabel: "Portfolio / Contact", href: "" },
+              { id: "6704101356", name: "สมาชิกคนที่ 2", contactLabel: "Portfolio / Contact", href: "" },
+              { id: "6704101393", name: "สมาชิกคนที่ 3", contactLabel: "Portfolio / Contact", href: "" },
+              { id: "6704101406", name: "สมาชิกคนที่ 4", contactLabel: "Portfolio / Contact", href: "" },
+            ].map((member) => (
+              <div
+                key={member.id}
+                className="p-4 rounded-2xl bg-[#FAFAFD] dark:bg-neutral-800/60 border border-[#E9E7F2] dark:border-neutral-800 flex flex-col justify-between gap-2"
               >
-                {sid}
-              </span>
+                <div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-lg bg-[#F1EDFF] dark:bg-violet-950/70 text-[#7657E8] dark:text-violet-300 text-xs font-bold tabular-nums">
+                    {member.id}
+                  </span>
+                  <p className="text-sm font-bold text-[#111827] dark:text-white mt-2">
+                    {member.name}
+                  </p>
+                </div>
+                {member.href ? (
+                  <a
+                    href={member.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-[#7657E8] hover:underline"
+                  >
+                    {member.contactLabel} →
+                  </a>
+                ) : (
+                  <span className="text-xs text-[#6B7280] dark:text-neutral-400">
+                    {member.contactLabel}
+                  </span>
+                )}
+              </div>
             ))}
           </div>
         </div>
