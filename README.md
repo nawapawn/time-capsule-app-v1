@@ -39,10 +39,10 @@
 | :---: | :---: |
 | <img src="./public/screenshots/login.png" alt="Google Sign In" width="100%" /> | <img src="./public/screenshots/saved.png" alt="Saved Capsules" width="100%" /> |
 
-### 4. หน้าโปรไฟล์ส่วนตัว แดชบอร์ดสถิติ และ Time-Warp Timeline (`/profile`)
-<p align="center">
-  <img src="./public/screenshots/profile.png" alt="Profile & Time-Warp Timeline" width="100%" />
-</p>
+### 4. หน้าโปรไฟล์ส่วนตัว (`/profile`) และหน้าตั้งค่า (`/settings`)
+| โปรไฟล์ แดชบอร์ด และ Time-Warp Timeline | ตั้งค่าธีม ค่าเริ่มต้นแคปซูล และล้างแคช |
+| :---: | :---: |
+| <img src="./public/screenshots/profile.png" alt="Profile & Time-Warp Timeline" width="100%" /> | <img src="./public/screenshots/settings.png" alt="Settings Page" width="100%" /> |
 
 ---
 
@@ -100,6 +100,7 @@
 | `/saved` | หน้าแคปซูลที่บันทึกไว้ (Bookmarks) |
 | `/profile` | หน้าโปรไฟล์ แดชบอร์ดสถิติ และ Time-Warp Timeline |
 | `/profile/edit` | หน้าแก้ไขโปรไฟล์พร้อมตัวเลื่อนครอปรูปวงกลม |
+| `/settings` | หน้าตั้งค่าธีม, ค่าเริ่มต้นแคปซูล (Privacy/Ratio) และล้างแคช |
 | `/capsule/[id]` | หน้ารายละเอียดแคปซูลเดี่ยว พร้อม Confetti Reveal, ไลก์ และคอมเมนต์ |
 
 ---
@@ -159,6 +160,71 @@ CLOUDFLARE_API_TOKEN=your-cloudflare-api-token-with-d1-edit
 ```bash
 npm run dev
 ```
+
+---
+
+## 📝 รวม Prompt ที่ใช้พัฒนา Memory Capsule (Prompt Library)
+
+สามารถคัดลอก Prompt ด้านล่างไปประยุกต์ใช้กับโปรเจกต์ถัดไปได้ทันที:
+
+<details>
+<summary><strong>1. ย้ายจาก Mock Data เป็น Cloudflare D1 + Google OAuth เท่านั้น + หน้า Landing Page</strong></summary>
+
+```text
+เปลี่ยนจากการ mock data เป็น Cloudflare ใช้ database (Cloudflare D1)
+login user ด้วย Google เท่านั้น ลบ Apple login ออก
+ลบ mock data และทำเว็บให้ใช้ได้จริงๆ
+จัดระเบียบไฟล์ เขียนใน README ด้วยว่าเว็บคืออะไร ทำอะไรได้บ้าง
+ทำหน้า homepage ออกมาเป็นเว็บไซต์แนะนำผลิตภัณฑ์แบบเต็มรูปแบบ
+```
+</details>
+
+<details>
+<summary><strong>2. ออกแบบ Date & Time Picker แบบ Clean Light UI (#7657E8)</strong></summary>
+
+```text
+Redesign the Date & Time Picker to a Clean Light UI matching the Sign In page:
+- Background: #FFFFFF, Primary Accent: #7657E8, Accent Light: #F1EDFF, Border: #E9E7F2
+- 7-column calendar grid without heavy borders, purple Sundays, muted gray out-of-month dates
+- Separate Hour, Minute, and AM/PM controls + dynamic Unlock Date Summary
+- Two-column on desktop, stacked on mobile, no native datetime-local popup
+```
+</details>
+
+<details>
+<summary><strong>3. ปรับโฉม Create Capsule Modal + Compact Privacy Dropdown + Minimal Lavender Scrollbar</strong></summary>
+
+```text
+Redesign Create Time Capsule modal in Clean Light UI:
+- Single instance of Title, Message (with character counter), Compact Privacy Dropdown (Private/Public aligned right), Mood selector (+ Custom Mood), Collapsible Date & Time Picker, Multi-image upload (up to 4 photos with Instagram aspect ratios 1:1, 4:5, 3:4, 1.91:1, 9:16 and interactive drag/zoom cropper)
+- Fixed Header & Footer (Cancel + #7657E8 Seal Capsule) with 4px minimal lavender scrollbar (#C9BDF5 / #7657E8)
+```
+</details>
+
+<details>
+<summary><strong>4. ออกแบบการ์ดโพสต์สไตล์ Instagram Feed × Memory Capsule (ใช้ Component เดียวกันทุกหน้า)</strong></summary>
+
+```text
+Redesign the Community Feed Cards inspired by Instagram Feed × Memory Capsule:
+- Top Post Header (avatar, name, relative time, three-dot menu with Edit/Archive Private/Delete/Full Page)
+- Hero Media Carousel with 1/3 counter, Mood badge top-right, prev/next controls, auto-adapting IG aspect ratio
+- Translucent lavender lock overlay with pulsing lock icon ONLY for locked capsules
+- Interaction Bar (Like with heart-pop, Comment, Views, Bookmark, Share), expandable Caption, and Lavender status pill
+- Reuse the exact same card component across Feed, Search, Saved, and Profile
+```
+</details>
+
+<details>
+<summary><strong>5. Mobile UX/UI ครบทุกหน้า + Motion Design System</strong></summary>
+
+```text
+Implement a complete Mobile Responsive experience (360px–430px) while preserving Desktop:
+- Fixed 5-item Bottom Navigation (purple emphasized Create button) + Slide-in Mobile Drawer
+- Sticky top navbar (overflow-x-clip), full-width CTAs, horizontal scrollable filters
+- Motion Design System: 250ms ease-out card entrance, 2.8s subtle lock pulse + expanding wave ring, spring heart-pop, and signature Capsule Opening Reveal with Confetti
+- Respect prefers-reduced-motion and preserve localStorage caching + auto-saved drafts
+```
+</details>
 
 ---
 
