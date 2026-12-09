@@ -15,6 +15,8 @@ import {
   ChevronRight,
   MoreHorizontal,
   Sparkles,
+  Globe,
+  Shield,
 } from "lucide-react";
 import { formatViews, formatCountdown } from "@/utils/capsuleUtils";
 import type { Capsule, CapsuleComment, ImageSizeOption } from "@/types";
@@ -22,7 +24,7 @@ import ProfileAvatar from "../ProfileAvatar";
 
 interface Props {
   capsule: Capsule;
-  onBookmark: (capsule: Capsule) => void;
+  onBookmark?: (capsule: Capsule) => void;
   onShare?: (
     capsule: Capsule,
     ref: RefObject<HTMLButtonElement | null>
@@ -30,6 +32,7 @@ interface Props {
   rank?: number;
   size?: "small" | "large";
   shareRef?: RefObject<HTMLButtonElement | null>;
+  showVisibility?: boolean;
 }
 
 const ASPECT_MAP: Record<ImageSizeOption, string> = {
@@ -38,6 +41,14 @@ const ASPECT_MAP: Record<ImageSizeOption, string> = {
   "3:4": "aspect-[3/4]",
   "1.91:1": "aspect-[1.91/1]",
   "9:16": "aspect-[9/16]",
+};
+
+const MEDIA_MAX_WIDTH: Record<ImageSizeOption, string> = {
+  "1:1": "max-w-full",
+  "4:5": "max-w-[460px] mx-auto",
+  "3:4": "max-w-[440px] mx-auto",
+  "1.91:1": "max-w-full",
+  "9:16": "max-w-[320px] mx-auto",
 };
 
 function formatRelativeTime(isoDate: string): string {
@@ -62,6 +73,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
   rank,
   size = "large",
   shareRef,
+  showVisibility = false,
 }) => {
   const [countdown, setCountdown] = useState(() =>
     formatCountdown(capsule.unlockAt)
@@ -157,6 +169,8 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const aspectClass = isSmall
     ? "aspect-[4/3]"
     : ASPECT_MAP[capsule.imageSize] || "aspect-[4/5]";
+  const mediaMaxWidth =
+    MEDIA_MAX_WIDTH[capsule.imageSize] || "max-w-full";
 
   // Compact Popular Memories Carousel Card
   if (isSmall) {
@@ -244,21 +258,42 @@ const FeedCapsuleCard: React.FC<Props> = ({
           </div>
         </div>
 
-        <Link
-          href={`/capsule/${capsule.id}`}
-          aria-label="Open capsule details"
-          className="p-2 rounded-full text-[#6B7280] hover:bg-[#F1EDFF] hover:text-[#7657E8] transition"
-        >
-          <MoreHorizontal className="w-5 h-5" />
-        </Link>
+        <div className="flex items-center gap-2">
+          {showVisibility && (
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                capsule.visibility === "public"
+                  ? "bg-[#F1EDFF] text-[#7657E8]"
+                  : "bg-gray-100 dark:bg-neutral-800 text-[#6B7280] dark:text-neutral-300"
+              }`}
+            >
+              {capsule.visibility === "public" ? (
+                <>
+                  <Globe className="w-3 h-3" /> Public
+                </>
+              ) : (
+                <>
+                  <Shield className="w-3 h-3" /> Private
+                </>
+              )}
+            </span>
+          )}
+          <Link
+            href={`/capsule/${capsule.id}`}
+            aria-label="Open capsule details"
+            className="p-2 rounded-full text-[#6B7280] hover:bg-[#F1EDFF] hover:text-[#7657E8] transition"
+          >
+            <MoreHorizontal className="w-5 h-5" />
+          </Link>
+        </div>
       </div>
 
-      {/* B. Hero Media Carousel Section */}
+      {/* B. Hero Media Carousel Section (auto-adapts to user-selected IG aspect ratio) */}
       <div className="px-3 sm:px-4">
         <div
           className={`relative w-full ${
-            images.length > 0 ? aspectClass : "aspect-[16/9]"
-          } max-h-[540px] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F1EDFF] via-indigo-50 to-[#FCE7F3] dark:from-violet-950/60 dark:via-neutral-900 dark:to-fuchsia-950/40`}
+            images.length > 0 ? `${aspectClass} ${mediaMaxWidth}` : "aspect-[16/9]"
+          } rounded-2xl overflow-hidden bg-gradient-to-br from-[#F1EDFF] via-indigo-50 to-[#FCE7F3] dark:from-violet-950/60 dark:via-neutral-900 dark:to-fuchsia-950/40`}
         >
           {/* Image Counter Pill (Top Left) */}
           {hasMultiple && (
@@ -399,21 +434,26 @@ const FeedCapsuleCard: React.FC<Props> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onBookmark(capsule)}
-            aria-label="Bookmark capsule"
-            className={`p-1.5 rounded-lg transition ${
-              capsule.bookmarked
-                ? "text-[#7657E8]"
-                : "text-[#111827] dark:text-neutral-200 hover:text-[#7657E8]"
-            }`}
-          >
-            <Bookmark
-              className="w-5 h-5"
-              fill={capsule.bookmarked ? "currentColor" : "none"}
-            />
-          </button>
+          {onBookmark && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onBookmark(capsule);
+              }}
+              aria-label="Bookmark capsule"
+              className={`p-1.5 rounded-lg transition ${
+                capsule.bookmarked
+                  ? "text-[#7657E8]"
+                  : "text-[#111827] dark:text-neutral-200 hover:text-[#7657E8]"
+              }`}
+            >
+              <Bookmark
+                className="w-5 h-5"
+                fill={capsule.bookmarked ? "currentColor" : "none"}
+              />
+            </button>
+          )}
 
           <button
             type="button"
