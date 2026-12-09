@@ -84,6 +84,9 @@ export interface CapsuleComment {
   authorName: string;
   authorAvatar: string;
   content: string;
+  parentId?: string | null;
+  likesCount?: number;
+  liked?: boolean;
   createdAt: string;
 }
 

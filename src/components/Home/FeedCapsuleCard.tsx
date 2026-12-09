@@ -31,9 +31,9 @@ import ProfileAvatar from "../ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import CreateCapsuleForm from "../CreateCapsuleForm";
 import ConfirmationModal from "../ConfirmationModal";
-import SwipeableCommentItem from "../SwipeableCommentItem";
 import TranslateButton from "../TranslateButton";
 import GlowingLockBadge from "../GlowingLockBadge";
+import CommentSection from "../Comments/CommentSection";
 
 interface Props {
   capsule: Capsule;
@@ -382,17 +382,20 @@ const FeedCapsuleCard: React.FC<Props> = ({
     >
       {/* A. Post Header */}
       <div className="flex items-center justify-between px-4 py-3.5">
-        <div className="flex items-center gap-3 min-w-0">
+        <Link
+          href={`/profile/${capsule.userId}`}
+          className="flex items-center gap-3 min-w-0 group/author"
+        >
           <ProfileAvatar src={capsule.creatorAvatar} alt={capsule.creator} size={38} />
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[#111827] dark:text-white truncate">
+            <p className="text-sm font-bold text-[#111827] dark:text-white group-hover/author:text-[#7657E8] dark:group-hover/author:text-violet-400 transition-colors truncate">
               {capsule.creator}
             </p>
             <p className="text-xs text-[#6B7280] dark:text-neutral-400">
               {formatRelativeTime(capsule.createdAt)}
             </p>
           </div>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-2">
           {showVisibility && (
@@ -812,69 +815,19 @@ const FeedCapsuleCard: React.FC<Props> = ({
         </Link>
       </div>
 
-      {/* Inline Comments Drawer (with Swipe-to-Reply) */}
+      {/* Inline Instagram-Style Comments & Nested Replies */}
       {showComments && (
         <div
           data-no-tab-swipe
-          className="px-4 pb-4 pt-3 border-t border-[#F3F2F8] dark:border-neutral-800 space-y-3"
+          className="px-4 pb-4 pt-3 border-t border-[#F3F2F8] dark:border-neutral-800"
         >
-          {replyingTo && (
-            <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 text-xs">
-              <div className="min-w-0 truncate">
-                <span className="font-bold text-[#7657E8]">
-                  Replying to {replyingTo.authorName}:
-                </span>{" "}
-                <span className="text-[#6B7280] dark:text-neutral-300">
-                  {replyingTo.content}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setReplyingTo(null)}
-                className="text-[#7657E8] font-bold px-1"
-                aria-label="Cancel reply"
-              >
-                ×
-              </button>
-            </div>
-          )}
-
-          <form onSubmit={handleAddComment} className="flex gap-2">
-            <input
-              type="text"
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder={
-                replyingTo
-                  ? `Reply to ${replyingTo.authorName}...`
-                  : "Write a comment..."
-              }
-              className="flex-1 text-sm px-3.5 py-2 rounded-xl border border-[#E9E7F2] dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7657E8]/30"
-            />
-            <button
-              type="submit"
-              disabled={submittingComment || !commentText.trim()}
-              className="px-4 py-2 rounded-xl bg-[#7657E8] text-white text-xs font-semibold hover:bg-[#6546D6] disabled:opacity-50 transition"
-            >
-              Post
-            </button>
-          </form>
-
-          {comments.length === 0 ? (
-            <p className="text-xs text-[#6B7280] text-center py-2">
-              No comments yet. Be the first!
-            </p>
-          ) : (
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {comments.map((cm) => (
-                <SwipeableCommentItem
-                  key={cm.id}
-                  comment={cm}
-                  onReply={(target) => setReplyingTo(target)}
-                />
-              ))}
-            </div>
-          )}
+          <CommentSection
+            capsuleId={capsule.id}
+            capsuleOwnerId={capsule.userId}
+            comments={comments}
+            onCommentsChange={setComments}
+            compact
+          />
         </div>
       )}
     </motion.article>

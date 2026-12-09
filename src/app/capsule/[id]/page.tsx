@@ -29,9 +29,9 @@ import ConfettiBurst from "@/components/ConfettiBurst";
 import CapsuleImages from "@/components/CapsuleImages";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import ConfirmationModal from "@/components/ConfirmationModal";
-import SwipeableCommentItem from "@/components/SwipeableCommentItem";
 import TranslateButton from "@/components/TranslateButton";
 import GlowingLockBadge from "@/components/GlowingLockBadge";
+import CommentSection from "@/components/Comments/CommentSection";
 import { useAuth } from "@/context/AuthContext";
 
 export default function CapsuleDetailPage() {
@@ -369,10 +369,13 @@ export default function CapsuleDetailPage() {
           {/* Body */}
           <div className="p-6 sm:p-8 space-y-5">
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3">
+              <Link
+                href={`/profile/${capsule.userId}`}
+                className="flex items-center gap-3 group/author"
+              >
                 <ProfileAvatar src={capsule.creatorAvatar} size={40} />
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                  <p className="font-semibold text-gray-900 dark:text-white group-hover/author:text-[#7657E8] dark:group-hover/author:text-violet-400 transition-colors text-sm">
                     {capsule.creator}
                   </p>
                   <p className="text-xs text-gray-400">
@@ -384,7 +387,7 @@ export default function CapsuleDetailPage() {
                     })}
                   </p>
                 </div>
-              </div>
+              </Link>
 
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
                 {isLocked ? `Opening in ${countdown}` : "Unlocked"}
@@ -539,69 +542,18 @@ export default function CapsuleDetailPage() {
           </div>
         </article>
 
-        {/* Comments Section */}
-        <section className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md rounded-3xl border border-gray-100 dark:border-neutral-800 shadow-sm p-6 sm:p-8 space-y-5">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+        {/* Instagram-Style Comments & Nested Replies */}
+        <section className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md rounded-3xl border border-[#E9E7F2] dark:border-neutral-800 shadow-sm p-5 sm:p-7 space-y-4">
+          <h2 className="text-base sm:text-lg font-bold text-[#111827] dark:text-white">
             Comments ({comments.length})
           </h2>
 
-          {replyingTo && (
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 text-xs">
-              <div className="min-w-0 truncate">
-                <span className="font-bold text-[#7657E8]">
-                  Replying to {replyingTo.authorName}:
-                </span>{" "}
-                <span className="text-[#6B7280] dark:text-neutral-300">
-                  {replyingTo.content}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setReplyingTo(null)}
-                className="text-[#7657E8] font-bold px-1"
-                aria-label="Cancel reply"
-              >
-                ×
-              </button>
-            </div>
-          )}
-
-          <form onSubmit={handlePostComment} className="flex gap-2">
-            <input
-              type="text"
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder={
-                replyingTo
-                  ? `Reply to ${replyingTo.authorName}...`
-                  : "Leave a note for this capsule..."
-              }
-              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7657E8]/30"
-            />
-            <button
-              type="submit"
-              disabled={postingComment || !commentText.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#7657E8] hover:bg-[#6546D6] text-white text-sm font-semibold disabled:opacity-50 transition"
-            >
-              <Send className="w-4 h-4" /> Post
-            </button>
-          </form>
-
-          {comments.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-6">
-              No comments yet. Be the first to say something!
-            </p>
-          ) : (
-            <div className="space-y-2.5">
-              {comments.map((cm) => (
-                <SwipeableCommentItem
-                  key={cm.id}
-                  comment={cm}
-                  onReply={(target) => setReplyingTo(target)}
-                />
-              ))}
-            </div>
-          )}
+          <CommentSection
+            capsuleId={capsule.id}
+            capsuleOwnerId={capsule.userId}
+            comments={comments}
+            onCommentsChange={setComments}
+          />
         </section>
       </div>
     </main>
