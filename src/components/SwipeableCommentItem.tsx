@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Reply } from "lucide-react";
 import type { CapsuleComment } from "@/types";
 import ProfileAvatar from "./ProfileAvatar";
+import TranslateButton from "./TranslateButton";
 
 interface SwipeableCommentItemProps {
   comment: CapsuleComment;
@@ -54,6 +55,7 @@ export default function SwipeableCommentItem({
           <p className="text-xs text-[#6B7280] dark:text-neutral-300 mt-0.5 break-words">
             {comment.content}
           </p>
+          <TranslateButton text={comment.content} compact />
         </div>
       </motion.div>
     </div>

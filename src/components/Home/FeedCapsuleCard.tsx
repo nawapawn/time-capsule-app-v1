@@ -30,6 +30,7 @@ import { useAuth } from "@/context/AuthContext";
 import CreateCapsuleForm from "../CreateCapsuleForm";
 import ConfirmationModal from "../ConfirmationModal";
 import SwipeableCommentItem from "../SwipeableCommentItem";
+import TranslateButton from "../TranslateButton";
 
 interface Props {
   capsule: Capsule;
@@ -701,6 +702,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 {expanded ? "Show less" : "more"}
               </button>
             )}
+            <TranslateButton text={`${capsule.title}\n${capsule.content}`} />
           </div>
         )}
       </div>

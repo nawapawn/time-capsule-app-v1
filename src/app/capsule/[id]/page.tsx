@@ -30,6 +30,7 @@ import CapsuleImages from "@/components/CapsuleImages";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import SwipeableCommentItem from "@/components/SwipeableCommentItem";
+import TranslateButton from "@/components/TranslateButton";
 import { useAuth } from "@/context/AuthContext";
 
 export default function CapsuleDetailPage() {
@@ -394,6 +395,7 @@ export default function CapsuleDetailPage() {
                     <p className="text-gray-800 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap text-base">
                       {capsule.content}
                     </p>
+                    {capsule.content && <TranslateButton text={capsule.content} />}
                   </div>
                   {capsule.images && capsule.images.length > 0 && (
                     <CapsuleImages

@@ -18,7 +18,21 @@ export default function HomePage() {
   const { feedData, setFeedData, toggleBookmark } = useCapsule();
 
   const [popularCapsules, setPopularCapsules] = useState<Capsule[]>([]);
+  const [loadingPopular, setLoadingPopular] = useState(true);
   const [shareCapsuleId, setShareCapsuleId] = useState<string | null>(null);
+
+  // Hydrate Popular Memories instantly from localStorage
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("mc_popular_cache");
+      if (cached) {
+        setPopularCapsules(JSON.parse(cached) as Capsule[]);
+        setLoadingPopular(false);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -64,12 +78,19 @@ export default function HomePage() {
 
       if (popularRes.ok) {
         const popJson = (await popularRes.json()) as { data: Capsule[] };
-        setPopularCapsules(popJson.data || []);
+        const popList = popJson.data || [];
+        setPopularCapsules(popList);
+        try {
+          localStorage.setItem("mc_popular_cache", JSON.stringify(popList));
+        } catch {
+          // ignore
+        }
       }
     } catch (err) {
       console.error("Failed to load feed:", err);
     } finally {
       setLoading(false);
+      setLoadingPopular(false);
     }
   }, [buildQuery, setFeedData]);
 
@@ -134,18 +155,34 @@ export default function HomePage() {
         />
       )}
 
-      {/* Popular Memories */}
-      {popularCapsules.length > 0 && (
-        <div className="w-full flex justify-center mt-4">
-          <div className="w-full max-w-5xl">
+      {/* Popular Memories (with instant cache + Skeleton Loader) */}
+      <div className="w-full flex justify-center mt-4">
+        <div className="w-full max-w-5xl">
+          {loadingPopular && popularCapsules.length === 0 ? (
+            <div className="space-y-3">
+              <div className="h-7 w-48 rounded-lg bg-gray-200/80 dark:bg-neutral-800 animate-pulse" />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {[1, 2, 3, 4].map((n) => (
+                  <div
+                    key={n}
+                    className="rounded-[18px] bg-white dark:bg-neutral-900 border border-[#E9E7F2] dark:border-neutral-800 overflow-hidden p-3 space-y-2.5"
+                  >
+                    <div className="w-full aspect-[4/3] rounded-xl bg-gray-100 dark:bg-neutral-800 animate-pulse" />
+                    <div className="h-4 w-3/4 rounded bg-gray-100 dark:bg-neutral-800 animate-pulse" />
+                    <div className="h-3 w-1/2 rounded bg-gray-100 dark:bg-neutral-800 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : popularCapsules.length > 0 ? (
             <PopularMemories
               popularCapsules={popularCapsules}
               onBookmark={handleBookmark}
               onShare={(c) => setShareCapsuleId(c.id)}
             />
-          </div>
+          ) : null}
         </div>
-      )}
+      </div>
 
       {/* Filter Bar */}
       <div className="w-full flex justify-center mt-6">
