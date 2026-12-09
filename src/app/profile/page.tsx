@@ -228,28 +228,35 @@ export default function ProfilePage() {
 
       <div className="max-w-3xl mx-auto relative z-10 pb-20">
         {/* Profile Header */}
-        <section className="flex flex-col items-center mb-10">
+        <section className="flex flex-col items-center text-center mb-12 px-2">
           <motion.div
-            initial={{ scale: 0.85, opacity: 0 }}
+            initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-32 h-32 rounded-full bg-gray-50 dark:bg-neutral-900 flex items-center justify-center border border-gray-200 dark:border-neutral-800 shadow-md overflow-hidden"
+            className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gray-100 dark:bg-neutral-900 border-2 border-white dark:border-neutral-800 ring-2 ring-violet-100 dark:ring-violet-900/50 shadow-lg overflow-hidden flex items-center justify-center shrink-0"
           >
-            <Avatar name={user.name} size={120} avatarUrl={user.avatarUrl} />
+            <Avatar
+              name={user.name}
+              size={128}
+              avatarUrl={user.avatarUrl}
+              className="w-full h-full"
+            />
           </motion.div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold mt-5 text-gray-900 dark:text-white">
+          <h1 className="text-2xl sm:text-4xl font-extrabold mt-6 text-gray-900 dark:text-white tracking-tight break-words max-w-full">
             {user.name}
           </h1>
-          <p className="text-sm text-gray-500 dark:text-neutral-400 mt-1">
+
+          <p className="text-sm sm:text-base text-gray-500 dark:text-neutral-400 mt-1.5 break-all">
             {user.email}
           </p>
+
           {user.tagline && (
-            <p className="text-md text-gray-500 dark:text-neutral-400 italic mt-2 text-center max-w-md font-light">
+            <p className="text-sm sm:text-base text-gray-500 dark:text-neutral-400 italic mt-3 text-center max-w-md font-light leading-relaxed">
               “{user.tagline}”
             </p>
           )}
 
-          <div className="mt-6 flex gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/profile/edit"
               className="px-5 py-2.5 rounded-xl bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800 text-sm font-medium border border-gray-300 dark:border-neutral-700 shadow-sm transition text-gray-700 dark:text-neutral-200"

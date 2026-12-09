@@ -261,8 +261,13 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
                   </span>
                 )}
               </button>
-              <Link href="/profile" title={user.name}>
-                <ProfileAvatar src={user.avatarUrl} size={32} />
+              <Link href="/profile" title={user.name} className="shrink-0">
+                <ProfileAvatar
+                  src={user.avatarUrl}
+                  alt={user.name}
+                  size={38}
+                  className="hover:ring-2 hover:ring-violet-400 transition"
+                />
               </Link>
             </>
           ) : (

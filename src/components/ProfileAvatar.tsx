@@ -1,32 +1,42 @@
-// ProfileAvatar component สำหรับแสดง avatar ของ user
-"use client"; // บอก Next.js ว่า component นี้รันบน client เพราะใช้ dynamic image
+// src/components/ProfileAvatar.tsx
+"use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useState, useEffect } from "react";
 
-// Props สำหรับ avatar
+const DEFAULT_AVATAR = "/export-removebg-preview.png";
+
 interface ProfileAvatarProps {
-  src?: string;       // URL ของรูป avatar (optional)
-  alt?: string;       // alt text ของรูป
-  size?: number;      // ขนาด width/height ของรูป
-  className?: string; // class เพิ่มเติม
+  src?: string;
+  alt?: string;
+  size?: number;
+  className?: string;
 }
 
-// Component Avatar
-const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ src, alt = "User Avatar", size = 32, className }) => {
+const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
+  src,
+  alt = "User Avatar",
+  size = 36,
+  className = "",
+}) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
+
+  const imgSrc =
+    src && src.trim().length > 0 && !imgError ? src : DEFAULT_AVATAR;
+
   return (
-    <Image
-      src={src || "/default_avatar.png"} // ถ้าไม่มีรูป ใช้ default avatar
-      alt={alt}                          // alt สำหรับ accessibility
-      width={size}                       // กำหนดขนาด width
-      height={size}                      // กำหนดขนาด height
-      className={`rounded-full border border-gray-200 object-cover ${className || ""}`} 
-      // Tailwind:
-      // rounded-full = ทำให้เป็นวงกลม
-      // border + border-gray-200 = เส้นขอบบางสีเทา
-      // object-cover = ให้รูปเต็มกรอบโดยไม่บิด
-      // เพิ่ม class จาก props ถ้ามี
-      unoptimized // ป้องกัน Next.js optimize images สำหรับ dynamic URLs
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={imgSrc}
+      alt={alt}
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+      className={`rounded-full border border-gray-200 dark:border-neutral-700 object-cover object-center shrink-0 select-none ${className}`}
+      onError={() => setImgError(true)}
     />
   );
 };
