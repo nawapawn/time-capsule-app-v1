@@ -1,5 +1,4 @@
 // src/lib/db.ts
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export interface D1Result<T = unknown> {
   results: T[];
@@ -18,7 +17,6 @@ export interface D1Database {
 }
 
 export interface CloudflareEnv {
-  DB?: D1Database;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   NEXT_PUBLIC_APP_URL?: string;
@@ -29,7 +27,7 @@ export interface CloudflareEnv {
 
 /**
  * HTTP client for Cloudflare D1 REST API.
- * Allows running Next.js on Vercel while storing all data in Cloudflare D1.
+ * Connects Next.js (local or Vercel) directly to Cloudflare D1.
  */
 function createHttpD1Client(
   accountId: string,
@@ -99,45 +97,21 @@ function createHttpD1Client(
 }
 
 export async function getDB(): Promise<D1Database> {
-  // 1. Prefer Cloudflare D1 REST API if configured (used on Vercel)
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const databaseId = process.env.CLOUDFLARE_D1_DATABASE_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
-  if (accountId && databaseId && apiToken) {
-    return createHttpD1Client(accountId, databaseId, apiToken);
+  if (!accountId || !databaseId || !apiToken) {
+    throw new Error(
+      "Cloudflare D1 is not configured. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID, and CLOUDFLARE_API_TOKEN."
+    );
   }
 
-  // 2. Otherwise use native Cloudflare Workers / Local Wrangler D1 binding
-  try {
-    const { env } = await getCloudflareContext({ async: true });
-    const cfEnv = env as unknown as CloudflareEnv;
-    if (cfEnv?.DB) {
-      return cfEnv.DB;
-    }
-  } catch {
-    // Not in Cloudflare Workers context
-  }
-
-  throw new Error(
-    "Cloudflare D1 is not configured. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID, and CLOUDFLARE_API_TOKEN (for Vercel) or configure the D1 binding in wrangler.jsonc."
-  );
+  return createHttpD1Client(accountId, databaseId, apiToken);
 }
 
 export async function getEnvVar(
   key: keyof CloudflareEnv
 ): Promise<string | undefined> {
-  if (process.env[key]) {
-    return process.env[key];
-  }
-  try {
-    const { env } = await getCloudflareContext({ async: true });
-    const cfEnv = env as unknown as Record<string, string | undefined>;
-    if (cfEnv && typeof cfEnv[key] === "string" && cfEnv[key]) {
-      return cfEnv[key];
-    }
-  } catch {
-    // Fallback outside Cloudflare context
-  }
-  return undefined;
+  return process.env[key];
 }
