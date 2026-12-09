@@ -22,9 +22,9 @@ import { useTheme } from "@/context/ThemeContext";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import type { ImageSizeOption } from "@/types";
 
-export const SETTINGS_STORAGE_KEY = "mc_settings";
+const SETTINGS_STORAGE_KEY = "mc_settings";
 
-export interface AppSettings {
+interface AppSettings {
   defaultPrivate: boolean;
   defaultImageSize: ImageSizeOption;
 }

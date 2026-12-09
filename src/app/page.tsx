@@ -778,6 +778,54 @@ export default function ProductLandingPage() {
         </div>
       </section>
 
+      {/* Contact & Developer Section */}
+      <section id="contact" className="py-16 px-4 sm:px-6 bg-[#F8F9FC] dark:bg-neutral-900/40 border-t border-[#E9E7F2] dark:border-neutral-800">
+        <div className="max-w-4xl mx-auto bg-white dark:bg-neutral-900 rounded-3xl border border-[#E9E7F2] dark:border-neutral-800 shadow-sm p-8 sm:p-10 text-center">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#7657E8]">
+            Developer &amp; Contact
+          </p>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#111827] dark:text-white">
+            นวพร อินธิแสง (Nawapawn Inthisang)
+          </h2>
+          <p className="mt-2 text-sm text-[#6B7280] dark:text-neutral-400">
+            ติดต่อสอบถาม แนะนำฟีเจอร์ หรือดูซอร์สโค้ดโปรเจกต์ Memory Capsule ได้ที่ช่องทางด้านล่าง
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <a
+              href="https://github.com/nawapawn/time-capsule-app-v1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-3 rounded-2xl border border-[#E9E7F2] dark:border-neutral-800 bg-[#FAFAFD] dark:bg-neutral-800/60 hover:border-[#7657E8] hover:bg-[#F1EDFF]/60 transition text-sm font-semibold text-[#111827] dark:text-white"
+            >
+              GitHub Repo
+            </a>
+            <a
+              href="https://www.facebook.com/nawapawn.inthisang?locale=th_TH"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-3 rounded-2xl border border-[#E9E7F2] dark:border-neutral-800 bg-[#FAFAFD] dark:bg-neutral-800/60 hover:border-[#7657E8] hover:bg-[#F1EDFF]/60 transition text-sm font-semibold text-[#111827] dark:text-white"
+            >
+              Facebook: นวพร อินธิแสง
+            </a>
+            <a
+              href="https://www.instagram.com/chominnn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-3 rounded-2xl border border-[#E9E7F2] dark:border-neutral-800 bg-[#FAFAFD] dark:bg-neutral-800/60 hover:border-[#7657E8] hover:bg-[#F1EDFF]/60 transition text-sm font-semibold text-[#111827] dark:text-white"
+            >
+              IG: @chominnn
+            </a>
+            <a
+              href="tel:0991747968"
+              className="px-4 py-3 rounded-2xl border border-[#E9E7F2] dark:border-neutral-800 bg-[#FAFAFD] dark:bg-neutral-800/60 hover:border-[#7657E8] hover:bg-[#F1EDFF]/60 transition text-sm font-semibold text-[#111827] dark:text-white"
+            >
+              โทร: 099-174-7968
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-gray-100 dark:border-neutral-800 py-10 px-4 sm:px-6 bg-white dark:bg-neutral-950">
         <div className="max-w-6xl mx-auto flex flex-col gap-6">
