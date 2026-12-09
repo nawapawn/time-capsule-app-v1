@@ -21,6 +21,8 @@ import {
   Pencil,
   Trash2,
   ExternalLink,
+  Calendar,
+  Clock,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { formatViews, formatCountdown } from "@/utils/capsuleUtils";
@@ -247,7 +249,19 @@ const FeedCapsuleCard: React.FC<Props> = ({
   if (deleted) return null;
 
   const isSmall = size === "small";
-  const isLocked = new Date(capsule.unlockAt).getTime() > Date.now();
+  // Trust server-side isLocked flag first, falling back to timestamp comparison
+  const isLocked =
+    capsule.isLocked || new Date(capsule.unlockAt).getTime() > Date.now();
+  const formattedUnlockDateTime = new Date(capsule.unlockAt).toLocaleString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }
+  );
   const images = capsule.images && capsule.images.length > 0 ? capsule.images : [];
   const hasMultiple = images.length > 1;
   const aspectClass = isSmall
@@ -515,18 +529,21 @@ const FeedCapsuleCard: React.FC<Props> = ({
             )}
           </Link>
 
-          {/* C. Capsule Lock Effect Overlay (Signature Lavender Pulse + Wave) */}
+          {/* C. Capsule Lock Effect Overlay (Custom Glowing Purple Lock Badge) */}
           {isLocked && (
             <Link
               href={`/capsule/${capsule.id}`}
-              className="absolute inset-0 z-10 bg-[#7657E8]/20 backdrop-blur-[2px] flex flex-col items-center justify-center p-4"
+              className="absolute inset-0 z-10 bg-[#7657E8]/20 backdrop-blur-[3px] flex flex-col items-center justify-center p-3"
             >
-              <div className="relative flex items-center justify-center">
-                <span className="mc-lock-ring absolute w-16 h-16 rounded-full border-2 border-[#C9BDF5]" />
-                <div className="mc-lock-seal relative w-16 h-16 rounded-full bg-[#7657E8]/90 ring-4 ring-[#F1EDFF]/80 text-white flex items-center justify-center">
-                  <Lock className="w-7 h-7" />
-                </div>
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/glowing-lock-badge.webp"
+                alt="Time-locked capsule"
+                className="w-[88%] max-w-[360px] h-auto object-contain drop-shadow-[0_0_20px_rgba(118,87,232,0.55)] mc-lock-seal pointer-events-none select-none"
+              />
+              <span className="mt-2 text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_6px_rgba(17,24,39,0.65)] tracking-wide">
+                ✨ This memory is still locked ✨
+              </span>
             </Link>
           )}
 
@@ -707,24 +724,39 @@ const FeedCapsuleCard: React.FC<Props> = ({
         )}
       </div>
 
-      {/* F. Capsule Status Bar */}
+      {/* F. Capsule Status Bar (LOCKED vs OPENED) */}
       <div className="px-4 pb-4">
         <Link
           href={`/capsule/${capsule.id}`}
-          className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 text-[#7657E8] dark:text-violet-300 text-xs sm:text-sm font-semibold hover:bg-[#E7E0FF] dark:hover:bg-violet-950 transition"
+          className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F1EDFF] dark:bg-violet-950/60 text-[#7657E8] dark:text-violet-300 hover:bg-[#E7E0FF] dark:hover:bg-violet-950 transition"
         >
           {isLocked ? (
             <>
-              <Lock className="w-4 h-4 shrink-0" />
-              <span className="truncate">
-                Locked · Opens in {countdown}
-              </span>
+              <div className="flex items-center gap-2 min-w-0">
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span className="text-xs sm:text-sm font-semibold text-[#111827] dark:text-white truncate">
+                  Opens on {formattedUnlockDateTime}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0 pl-3 border-l border-[#D8CEFA] dark:border-violet-800 text-right">
+                <Clock className="w-4 h-4 shrink-0" />
+                <div className="leading-tight">
+                  <p className="text-xs sm:text-sm font-extrabold tabular-nums">
+                    {countdown}
+                  </p>
+                  <p className="text-[10px] text-[#6B7280] dark:text-violet-300/80">
+                    until unlock
+                  </p>
+                </div>
+              </div>
             </>
           ) : (
-            <>
+            <div className="flex items-center gap-2 min-w-0">
               <Sparkles className="w-4 h-4 shrink-0" />
-              <span>Opened · Tap to reveal</span>
-            </>
+              <span className="text-xs sm:text-sm font-semibold truncate">
+                Opened · Revealed on {formattedUnlockDateTime}
+              </span>
+            </div>
           )}
         </Link>
       </div>
