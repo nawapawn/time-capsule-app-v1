@@ -106,6 +106,44 @@ body {
   overflow-x: hidden;
 }
 
+/* Memory Capsule Signature Motion Keyframes */
+@keyframes mc-lock-pulse {
+  0%, 100% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 0 rgba(118, 87, 232, 0.35);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 22px 4px rgba(118, 87, 232, 0.45);
+  }
+}
+
+@keyframes mc-lock-wave {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.mc-lock-seal {
+  animation: mc-lock-pulse 2.8s ease-in-out infinite;
+}
+
+.mc-lock-ring {
+  animation: mc-lock-wave 2.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-lock-seal,
+  .mc-lock-ring {
+    animation: none !important;
+  }
+}
+
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }

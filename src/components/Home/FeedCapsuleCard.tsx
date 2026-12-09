@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, RefObject } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Eye,
   Bookmark,
@@ -243,7 +244,13 @@ const FeedCapsuleCard: React.FC<Props> = ({
 
   // Full Instagram Feed x Memory Capsule Card
   return (
-    <article className="bg-white dark:bg-neutral-900 rounded-[18px] border border-[#E9E7F2] dark:border-neutral-800 shadow-[0_6px_24px_-8px_rgba(17,24,39,0.08)] overflow-hidden flex flex-col transition-all">
+    <motion.article
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="bg-white dark:bg-neutral-900 rounded-[18px] border border-[#E9E7F2] dark:border-neutral-800 shadow-[0_6px_24px_-8px_rgba(17,24,39,0.08)] hover:shadow-[0_12px_30px_-10px_rgba(118,87,232,0.16)] md:hover:-translate-y-0.5 overflow-hidden flex flex-col transition-all duration-200"
+    >
       {/* A. Post Header */}
       <div className="flex items-center justify-between px-4 py-3.5">
         <div className="flex items-center gap-3 min-w-0">
@@ -335,14 +342,17 @@ const FeedCapsuleCard: React.FC<Props> = ({
             )}
           </Link>
 
-          {/* C. Capsule Lock Effect Overlay (Only for Locked Capsules) */}
+          {/* C. Capsule Lock Effect Overlay (Signature Lavender Pulse + Wave) */}
           {isLocked && (
             <Link
               href={`/capsule/${capsule.id}`}
               className="absolute inset-0 z-10 bg-[#7657E8]/20 backdrop-blur-[2px] flex flex-col items-center justify-center p-4"
             >
-              <div className="w-16 h-16 rounded-full bg-[#7657E8]/90 ring-4 ring-[#F1EDFF]/80 text-white flex items-center justify-center shadow-xl">
-                <Lock className="w-7 h-7" />
+              <div className="relative flex items-center justify-center">
+                <span className="mc-lock-ring absolute w-16 h-16 rounded-full border-2 border-[#C9BDF5]" />
+                <div className="mc-lock-seal relative w-16 h-16 rounded-full bg-[#7657E8]/90 ring-4 ring-[#F1EDFF]/80 text-white flex items-center justify-center">
+                  <Lock className="w-7 h-7" />
+                </div>
               </div>
             </Link>
           )}
@@ -401,8 +411,9 @@ const FeedCapsuleCard: React.FC<Props> = ({
       {/* D. Interaction Bar */}
       <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
         <div className="flex items-center gap-4">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.85 }}
             onClick={handleLike}
             aria-label="Like capsule"
             className={`inline-flex items-center gap-1.5 text-sm font-semibold transition ${
@@ -411,9 +422,17 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 : "text-[#111827] dark:text-neutral-200 hover:text-rose-500"
             }`}
           >
-            <Heart className="w-5 h-5" fill={liked ? "currentColor" : "none"} />
+            <motion.span
+              key={liked ? "liked" : "unliked"}
+              initial={liked ? { scale: 0.7 } : false}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 450, damping: 16 }}
+              className="inline-flex"
+            >
+              <Heart className="w-5 h-5" fill={liked ? "currentColor" : "none"} />
+            </motion.span>
             <span className="tabular-nums">{likesCount}</span>
-          </button>
+          </motion.button>
 
           <button
             type="button"
@@ -561,7 +580,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
           )}
         </div>
       )}
-    </article>
+    </motion.article>
   );
 };
 

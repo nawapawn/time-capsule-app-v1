@@ -371,7 +371,10 @@ export default function CapsuleDetailPage() {
                   transition={{ duration: 0.45 }}
                   className="space-y-4"
                 >
-                  <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-50/70 to-indigo-50/40 dark:from-neutral-800/80 dark:to-neutral-800/40 border border-violet-100 dark:border-neutral-700">
+                  <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-50/70 to-indigo-50/40 dark:from-neutral-800/80 dark:to-neutral-800/40 border border-violet-100 dark:border-neutral-700 space-y-2.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F1EDFF] dark:bg-violet-950/70 text-[#7657E8] dark:text-violet-300 text-[11px] font-bold">
+                      <Sparkles className="w-3 h-3" /> A Memory from Your Past
+                    </span>
                     <p className="text-gray-800 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap text-base">
                       {capsule.content}
                     </p>
