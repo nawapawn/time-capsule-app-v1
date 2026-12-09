@@ -13,6 +13,23 @@ interface SwipeableCommentItemProps {
   onReply: (comment: CapsuleComment) => void;
 }
 
+function formatCommentTime(isoDate: string): string {
+  const ts = new Date(isoDate).getTime();
+  if (Number.isNaN(ts)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return "Just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(ts).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export default function SwipeableCommentItem({
   comment,
   onReply,
@@ -40,9 +57,17 @@ export default function SwipeableCommentItem({
         <ProfileAvatar src={comment.authorAvatar} size={26} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-[#111827] dark:text-neutral-200 truncate">
-              {comment.authorName}
-            </p>
+            <div className="flex items-center gap-2 min-w-0">
+              <p className="text-xs font-semibold text-[#111827] dark:text-neutral-200 truncate">
+                {comment.authorName}
+              </p>
+              <span
+                title={new Date(comment.createdAt).toLocaleString()}
+                className="text-[11px] text-[#9CA3AF] dark:text-neutral-500 shrink-0"
+              >
+                {formatCommentTime(comment.createdAt)}
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => onReply(comment)}
