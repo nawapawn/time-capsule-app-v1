@@ -14,11 +14,10 @@ import {
   Calendar,
   Clock,
   ChevronDown,
-  Lock,
-  Globe,
   Plus,
 } from "lucide-react";
 import DateTimePicker from "./DateTimePicker";
+import PrivacyDropdown from "./PrivacyDropdown";
 import { moodOptions, type Capsule } from "@/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
@@ -314,69 +313,8 @@ export default function CreateCapsuleForm({
               </div>
             </div>
 
-            {/* 3. Privacy Settings */}
-            <div>
-              <label className="block text-sm font-semibold text-[#111827] mb-1.5">
-                Privacy
-              </label>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsPrivate(true)}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition ${
-                    isPrivate
-                      ? "border-[#7657E8] bg-[#F1EDFF]/60"
-                      : "border-[#E9E7F2] bg-[#FFFFFF] hover:border-[#7657E8]/40"
-                  }`}
-                >
-                  <Lock
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      isPrivate ? "text-[#7657E8]" : "text-[#6B7280]"
-                    }`}
-                  />
-                  <div>
-                    <p
-                      className={`text-xs font-bold ${
-                        isPrivate ? "text-[#7657E8]" : "text-[#111827]"
-                      }`}
-                    >
-                      Private
-                    </p>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5">
-                      Only visible on your personal profile
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsPrivate(false)}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition ${
-                    !isPrivate
-                      ? "border-[#7657E8] bg-[#F1EDFF]/60"
-                      : "border-[#E9E7F2] bg-[#FFFFFF] hover:border-[#7657E8]/40"
-                  }`}
-                >
-                  <Globe
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      !isPrivate ? "text-[#7657E8]" : "text-[#6B7280]"
-                    }`}
-                  />
-                  <div>
-                    <p
-                      className={`text-xs font-bold ${
-                        !isPrivate ? "text-[#7657E8]" : "text-[#111827]"
-                      }`}
-                    >
-                      Public
-                    </p>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5">
-                      Shared on the Community Feed
-                    </p>
-                  </div>
-                </button>
-              </div>
-            </div>
+            {/* 3. Privacy Settings (Compact Dropdown) */}
+            <PrivacyDropdown isPrivate={isPrivate} onChange={setIsPrivate} />
 
             {/* 4. Mood Selector */}
             <div>
