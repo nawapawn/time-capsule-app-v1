@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   Lock,
-  Unlock,
   Heart,
   Bookmark,
   Share2,
@@ -17,7 +16,6 @@ import {
   Sparkles,
   Globe,
   Shield,
-  Send,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -52,9 +50,6 @@ export default function CapsuleDetailPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [commentText, setCommentText] = useState("");
-  const [replyingTo, setReplyingTo] = useState<CapsuleComment | null>(null);
-  const [postingComment, setPostingComment] = useState(false);
 
   const loadCapsule = useCallback(async () => {
     if (!id) return;
@@ -191,34 +186,6 @@ export default function CapsuleDetailPage() {
       setDeleteError("Network error while deleting capsule.");
     } finally {
       setDeleting(false);
-    }
-  };
-
-  const handlePostComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!capsule || !commentText.trim()) return;
-    const finalContent = replyingTo
-      ? `@${replyingTo.authorName} ${commentText.trim()}`
-      : commentText.trim();
-    setPostingComment(true);
-    try {
-      const res = await fetch(`/api/capsules/${capsule.id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: finalContent }),
-      });
-      if (res.status === 401) {
-        router.push("/login");
-        return;
-      }
-      if (res.ok) {
-        const data = (await res.json()) as { comment: CapsuleComment };
-        setComments((prev) => [data.comment, ...prev]);
-        setCommentText("");
-        setReplyingTo(null);
-      }
-    } finally {
-      setPostingComment(false);
     }
   };
 
