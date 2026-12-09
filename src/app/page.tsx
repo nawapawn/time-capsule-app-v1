@@ -27,6 +27,8 @@ import {
   User,
   LogIn,
   BookOpen,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -171,6 +173,7 @@ const FAQS = [
 export default function ProductLandingPage() {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeGuideIdx, setActiveGuideIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [previewMode, setPreviewMode] = useState<"locked" | "unlocked">("locked");
@@ -193,11 +196,11 @@ export default function ProductLandingPage() {
   const activeGuide = GUIDE_STEPS[activeGuideIdx];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 font-sans selection:bg-violet-200 dark:selection:bg-violet-900 transition-colors">
+    <div className="min-h-screen overflow-x-hidden bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 font-sans selection:bg-violet-200 dark:selection:bg-violet-900 transition-colors">
       {/* Sticky Top Navigation */}
-      <header className="sticky top-0 z-50 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-gray-100 dark:border-neutral-800">
+      <header className="sticky top-0 z-50 bg-white/85 dark:bg-neutral-950/85 backdrop-blur-md border-b border-gray-100 dark:border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <Image
               src="/export-removebg-preview.png"
               alt="Memory Capsule Logo"
@@ -225,7 +228,8 @@ export default function ProductLandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleTheme}
@@ -240,7 +244,7 @@ export default function ProductLandingPage() {
             </button>
             <Link
               href="/feed"
-              className="hidden sm:inline-flex text-sm font-semibold text-gray-700 dark:text-neutral-200 hover:text-gray-900 dark:hover:text-white px-3 py-2 transition"
+              className="inline-flex text-sm font-semibold text-gray-700 dark:text-neutral-200 hover:text-gray-900 dark:hover:text-white px-3 py-2 transition"
             >
               Explore Feed
             </Link>
@@ -252,7 +256,77 @@ export default function ProductLandingPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          {/* Mobile Hamburger & Theme */}
+          <div className="flex md:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2.5 rounded-xl text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-amber-400" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="p-2.5 rounded-xl text-gray-700 dark:text-neutral-200 hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden overflow-hidden border-t border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-950"
+            >
+              <div className="px-4 py-4 flex flex-col gap-2">
+                {[
+                  { label: "User Guide", href: "#guide" },
+                  { label: "Features", href: "#features" },
+                  { label: "Preview", href: "#preview" },
+                  { label: "FAQ", href: "#faq" },
+                ].map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-900 transition"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+                <Link
+                  href="/feed"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-900 transition"
+                >
+                  Explore Feed
+                </Link>
+                <Link
+                  href={user ? "/feed" : "/login"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-2 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold"
+                >
+                  {user ? "Open App" : "Sign In with Google"}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Hero Section */}
@@ -273,7 +347,7 @@ export default function ProductLandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.05 }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-[1.1]"
+              className="text-[clamp(2rem,8.5vw,3.75rem)] font-extrabold tracking-tight text-gray-900 dark:text-white leading-[1.1]"
             >
               Seal today&apos;s memories for{" "}
               <span className="bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
@@ -285,7 +359,7 @@ export default function ProductLandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-6 text-lg text-gray-600 dark:text-neutral-300 leading-relaxed max-w-xl"
+              className="mt-5 text-base sm:text-lg text-gray-600 dark:text-neutral-300 leading-relaxed max-w-xl"
             >
               Memory Capsule lets you write messages, capture moods, attach photos,
               and lock them until a future date. Keep them private in your personal
@@ -296,18 +370,18 @@ export default function ProductLandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.15 }}
-              className="mt-8 flex flex-wrap items-center gap-4"
+              className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
             >
               <Link
                 href={user ? "/profile" : "/login"}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-semibold text-base hover:opacity-90 transition shadow-lg"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-semibold text-base hover:opacity-90 transition shadow-lg"
               >
                 <Rocket className="w-5 h-5" />
                 {user ? "Create a Capsule" : "Start Free with Google"}
               </Link>
               <a
                 href="#guide"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 font-semibold text-base border border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-800 transition shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 font-semibold text-base border border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-800 transition shadow-sm"
               >
                 <BookOpen className="w-4 h-4" />
                 View Full Guide
@@ -410,8 +484,8 @@ export default function ProductLandingPage() {
             </p>
           </div>
 
-          {/* Step Tabs */}
-          <div className="mt-10 flex flex-wrap justify-center gap-2">
+          {/* Step Tabs (Horizontal Scroll on Mobile, Wrapped on Desktop) */}
+          <div className="mt-8 sm:mt-10 flex flex-nowrap sm:flex-wrap sm:justify-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
             {GUIDE_STEPS.map((item, idx) => {
               const Icon = item.icon;
               const active = idx === activeGuideIdx;
@@ -420,7 +494,7 @@ export default function ProductLandingPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveGuideIdx(idx)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                  className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
                     active
                       ? "bg-violet-600 text-white shadow-md shadow-violet-600/20"
                       : "bg-white dark:bg-neutral-900 text-gray-600 dark:text-neutral-300 border border-gray-200 dark:border-neutral-800 hover:border-violet-300"
@@ -530,25 +604,27 @@ export default function ProductLandingPage() {
             </p>
           </div>
 
-          <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {FEATURES.map((feat) => {
               const Icon = feat.icon;
               return (
                 <div
                   key={feat.title}
-                  className="p-6 rounded-2xl border border-gray-100 dark:border-neutral-800 bg-gray-50/60 dark:bg-neutral-900/60 hover:bg-white dark:hover:bg-neutral-900 hover:shadow-lg transition-all"
+                  className="p-5 sm:p-6 rounded-2xl border border-gray-100 dark:border-neutral-800 bg-gray-50/60 dark:bg-neutral-900/60 hover:bg-white dark:hover:bg-neutral-900 hover:shadow-lg transition-all flex sm:block items-start gap-4"
                 >
                   <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center ${feat.accent}`}
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${feat.accent}`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">
-                    {feat.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-gray-600 dark:text-neutral-400 leading-relaxed">
-                    {feat.description}
-                  </p>
+                  <div className="min-w-0">
+                    <h3 className="sm:mt-4 text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                      {feat.title}
+                    </h3>
+                    <p className="mt-1.5 sm:mt-2 text-sm text-gray-600 dark:text-neutral-400 leading-relaxed">
+                      {feat.description}
+                    </p>
+                  </div>
                 </div>
               );
             })}
