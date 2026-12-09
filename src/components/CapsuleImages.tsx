@@ -50,6 +50,8 @@ export default function CapsuleImages({
           <img
             src={images[0]}
             alt={alt}
+            loading="lazy"
+            decoding="async"
             className={`w-full h-full object-cover object-center transition-all duration-300 ${
               blurred ? "blur-md scale-105" : "hover:scale-105"
             }`}
@@ -77,6 +79,8 @@ export default function CapsuleImages({
           <img
             src={src}
             alt={`${alt} (${idx + 1})`}
+            loading="lazy"
+            decoding="async"
             className={`w-full h-full object-cover object-center transition-all duration-300 ${
               blurred ? "blur-md scale-105" : "hover:scale-105"
             }`}

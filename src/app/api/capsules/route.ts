@@ -91,7 +91,19 @@ export async function GET(request: Request) {
     const hasMore = rows.length > limit;
     const data = rows.slice(0, limit).map(mapCapsuleRow);
 
-    return NextResponse.json({ data, hasMore, page });
+    const response = NextResponse.json({ data, hasMore, page });
+    if (!user) {
+      response.headers.set(
+        "Cache-Control",
+        "public, s-maxage=15, stale-while-revalidate=60"
+      );
+    } else {
+      response.headers.set(
+        "Cache-Control",
+        "private, max-age=5, stale-while-revalidate=30"
+      );
+    }
+    return response;
   } catch (error) {
     console.error("GET /api/capsules error:", error);
     return NextResponse.json(

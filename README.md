@@ -75,6 +75,35 @@
 
 ---
 
+## 🧠 Tech Stack, Tools & AI Workflow (What We Used & Why)
+
+### 1. Frontend & UI Engineering
+| Technology | Why We Chose It |
+| :--- | :--- |
+| **Next.js 15 (App Router)** | Combines React frontend and serverless API Routes (`/api/*`) in one unified project with fast routing and automatic code splitting. |
+| **React 19 + TypeScript** | Strict type safety across API responses, database mappers, and UI components to prevent runtime bugs. |
+| **Tailwind CSS v4** | Rapid, consistent Clean Light & Dark UI styling with responsive breakpoints (`360px`–`1280px+`) and zero unused CSS bloat. |
+| **Framer Motion** | Smooth, lightweight micro-interactions (modal transitions, capsule reveal animations, mobile menu drawer). |
+| **Lucide React** | Crisp, tree-shakeable vector icons that stay consistent across Desktop and Mobile. |
+| **React Hook Form + Zod** | Fast, zero-re-render form handling with strict schema validation shared between client forms and server APIs. |
+| **React Dropzone + HTML5 Canvas** | Drag-and-drop multi-image uploads with automatic client-side compression & interactive drag/zoom cropping (Instagram ratios + circular avatar) so images stay sharp yet lightweight for D1. |
+
+### 2. Backend, Database, Auth & Performance
+| Technology | Why We Chose It |
+| :--- | :--- |
+| **Cloudflare D1 (SQLite Edge DB)** | Serverless relational SQL database with zero cold-start server management, ideal for structured tables (`users`, `sessions`, `capsules`, `likes`, `bookmarks`, `comments`, `notifications`). |
+| **Google OAuth 2.0 (Google-Only)** | Passwordless, industry-standard authentication—no password storage risks and one-click onboarding for users. |
+| **Vercel Hosting & Edge CDN** | Automatic CI/CD deployments from GitHub with `Cache-Control` (`s-maxage` + `stale-while-revalidate`) for fast feed loading. |
+| **LocalStorage Stale-While-Revalidate Cache** | Caches user session, feed, saved capsules, profile capsules, and form drafts locally so page refreshes feel instant and never lose work. |
+
+### 3. AI-Assisted Design & Development Workflow
+| Tool / Model | Role in This Project | Why We Used It |
+| :--- | :--- | :--- |
+| **ChatGPT (GPT)** | UI/UX critique & visual mockup generation (Clean Light Calendar, Create Capsule modal, Privacy Dropdown, Mobile Login, 8-screen Mobile Design Board) | Enables rapid visual exploration and UX auditing through reference images before writing production code. |
+| **Google Antigravity (AGY)** + **Gemini 4 Neon** | Agentic software engineering — converting visual mockups into React/TypeScript code, building Cloudflare D1 APIs, running remote SQL migrations, capturing live screenshots via headless Chrome, typechecking (`tsc`), and automating Git commits/pushes | Bridges design-to-code end-to-end inside the real workspace with direct terminal, database, and repository control. |
+
+---
+
 ## 🛠️ Project Structure
 
 ```text
