@@ -79,7 +79,7 @@ export async function GET(request: Request) {
     }
 
     const sessionId = await createSession(userId);
-    const response = NextResponse.redirect(`${baseUrl}/home`);
+    const response = NextResponse.redirect(`${baseUrl}/feed`);
     response.cookies.delete(OAUTH_STATE_COOKIE);
     response.cookies.set(SESSION_COOKIE_NAME, sessionId, {
       httpOnly: true,

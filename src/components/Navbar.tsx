@@ -180,7 +180,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   };
 
   const navItems: NavItem[] = [
-    { name: "Home", icon: Home, href: "/home" },
+    { name: "Feed", icon: Home, href: "/feed" },
     { name: "Search", icon: Search, href: "/search" },
     { name: "Create", icon: PlusCircle },
     { name: "Saved", icon: Bookmark, href: "/saved" },

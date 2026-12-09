@@ -97,7 +97,7 @@ const GUIDE_STEPS = [
     title: "Explore Feed & Create Capsules",
     subtitle: "สำรวจแคปซูลสาธารณะ กรองอารมณ์ และสร้างแคปซูลใหม่",
     image: "/screenshots/home.png",
-    href: "/home",
+    href: "/feed",
     icon: Globe,
     points: [
       "กดปุ่ม '+' บนแถบด้านซ้ายเพื่อสร้างแคปซูลใหม่ พร้อมตั้งวันเวลาเปิด เลือกอารมณ์ และอัปโหลดรูป (บีบอัดอัตโนมัติ)",
@@ -239,13 +239,13 @@ export default function ProductLandingPage() {
               )}
             </button>
             <Link
-              href="/home"
+              href="/feed"
               className="hidden sm:inline-flex text-sm font-semibold text-gray-700 dark:text-neutral-200 hover:text-gray-900 dark:hover:text-white px-3 py-2 transition"
             >
               Explore Feed
             </Link>
             <Link
-              href={user ? "/home" : "/login"}
+              href={user ? "/feed" : "/login"}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition shadow-sm"
             >
               {user ? "Open App" : "Sign In"}
@@ -692,7 +692,7 @@ export default function ProductLandingPage() {
           </p>
           <div className="mt-8 flex justify-center gap-4 flex-wrap">
             <Link
-              href={user ? "/home" : "/login"}
+              href={user ? "/feed" : "/login"}
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white text-gray-900 font-bold hover:bg-gray-100 transition"
             >
               {user ? "Go to My Feed" : "Continue with Google"}

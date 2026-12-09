@@ -179,7 +179,7 @@ export default function CapsuleDetailPage() {
           {error || "Capsule not found"}
         </h1>
         <Link
-          href="/home"
+          href="/feed"
           className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Feed
@@ -197,7 +197,7 @@ export default function CapsuleDetailPage() {
 
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
-          href="/home"
+          href="/feed"
           className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-white transition"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Community Feed
