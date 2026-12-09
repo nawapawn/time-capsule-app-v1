@@ -44,30 +44,30 @@ const FEATURES = [
   },
   {
     icon: Sparkles,
-    title: "Confetti Reveal Animation",
+    title: "Cinematic SVG Unlock & Sound",
     description:
-      "When an unlocked capsule is opened for the first time, enjoy a celebratory confetti burst and smooth reveal.",
+      "Tap your unlocked Glowing Purple Lock Badge for a pure-SVG unlock dissolve, confetti burst, and Web Audio crystalline chime.",
     accent: "bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
   },
   {
     icon: CalendarDays,
-    title: "Personal Dashboard & Timeline",
+    title: "Mood Insights & Time-Warp Timeline",
     description:
-      "Track Total, Locked, Unlocked capsules, total views, next opening countdown, and your Time-Warp Timeline.",
+      "Track Total, Locked, Unlocked capsules, Memory Wrapped Mood Insights, Public Profiles, and your Time-Warp Timeline.",
     accent: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300",
   },
   {
     icon: Globe,
-    title: "Smart Feed & Mood Filters",
+    title: "Instagram Feed & Dark Starfield",
     description:
-      "Browse public capsules, filter by Mood (Happy, Calm, Excited...) or Locked/Unlocked status, and sort by Popular.",
+      "Browse public capsules with mouse-wheel Popular Memories carousel, Mood filters, and a twinkling starfield in Dark Mode.",
     accent: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
   },
   {
     icon: Heart,
-    title: "Likes, Comments & Bookmarks",
+    title: "Nested Replies, Likes & Translation",
     description:
-      "Like favorite capsules, leave comments, bookmark memories to revisit later, and share direct /capsule/[id] links.",
+      "Instagram-style threaded comments with Swipe-to-Reply, one-tap translation, delete confirmation, bookmarks, and Public Profiles.",
     accent: "bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300",
   },
   {
@@ -139,15 +139,29 @@ const GUIDE_STEPS = [
   {
     id: "profile",
     step: "Step 5",
-    title: "Profile, Stats & Time-Warp Timeline",
-    subtitle: "แดชบอร์ดส่วนตัวและเส้นเวลาแคปซูลของคุณ",
+    title: "Profile, Mood Insights & Timeline",
+    subtitle: "แดชบอร์ดส่วนตัว, Memory Wrapped และเส้นเวลาแคปซูล",
     image: "/screenshots/profile.png",
     href: "/profile",
     icon: User,
     points: [
-      "ดูสถิติส่วนตัว (Total Capsules, Locked, Unlocked, Total Views) และการ์ด Next Capsule Opening",
-      "ดูแคปซูลทั้งหมดของคุณเรียงตามปีบน Time-Warp Timeline แบบอินเทอร์แอกทีฟ",
-      "จัดการแคปซูลส่วนตัว (Private) เปิดอ่านเมื่อครบกำหนด ลบแคปซูล หรือแก้ไขโปรไฟล์ได้ที่ Edit Profile",
+      "ดูสถิติส่วนตัว (Total Capsules, Locked, Unlocked, Total Views) และกราฟ Memory Wrapped · Mood Insights",
+      "ดูแคปซูลทั้งหมดของคุณเรียงตามปีบน Time-Warp Timeline และกดดูโปรไฟล์สาธารณะของคนอื่นได้ (/profile/[userId])",
+      "จัดการแคปซูลส่วนตัว (Private) เปิดอ่านพร้อมเอฟเฟกต์ปลดล็อก SVG + Confetti + เสียงกระดิ่ง หรือแก้ไขโปรไฟล์",
+    ],
+  },
+  {
+    id: "dark-starfield",
+    step: "Step 6",
+    title: "Dark Mode Starfield & Nested Comments",
+    subtitle: "โหมดมืดดาวระยิบระยับ + คอมเมนต์และตอบกลับแบบ Instagram",
+    image: "/screenshots/feed-dark.png",
+    href: "/feed",
+    icon: Sparkles,
+    points: [
+      "สลับเป็น Dark Mode เพื่อชมพื้นหลังดาวระยิบระยับคู่กับ Glowing Purple Lock Badge ที่ยืดหดตามขนาดรูปโพสต์",
+      "คอมเมนต์และตอบกลับแบบ Nested Replies (View/Hide replies) พร้อมปัดเพื่อตอบกลับ (Swipe-to-Reply), แปลภาษา และลบคอมเมนต์ตัวเองได้",
+      "ตั้งค่าเสียงปลดล็อก (Unlock Sound Effects) ค่าเริ่มต้น Privacy และสัดส่วนรูปภาพได้ที่หน้า /settings",
     ],
   },
 ];

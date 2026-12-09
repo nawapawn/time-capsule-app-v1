@@ -54,16 +54,29 @@
 | <img src="./public/screenshots/login.png" alt="Google Sign In" width="100%" /> | <img src="./public/screenshots/saved.png" alt="Saved Capsules" width="100%" /> |
 
 ### 4. หน้าโปรไฟล์ส่วนตัว (`/profile`) และหน้าตั้งค่า (`/settings`)
-| โปรไฟล์ แดชบอร์ด และ Time-Warp Timeline | ตั้งค่าธีม ค่าเริ่มต้นแคปซูล และล้างแคช |
+| โปรไฟล์ แดชบอร์ด และ Time-Warp Timeline (Light Mode) | ตั้งค่าธีม ค่าเริ่มต้นแคปซูล และเสียงปลดล็อก (Web Audio) |
 | :---: | :---: |
-| <img src="./public/screenshots/profile.png" alt="Profile & Time-Warp Timeline" width="100%" /> | <img src="./public/screenshots/settings.png" alt="Settings Page" width="100%" /> |
+| <img src="./public/screenshots/profile.png" alt="Profile Light Mode" width="100%" /> | <img src="./public/screenshots/settings.png" alt="Settings Page" width="100%" /> |
+
+### 5. โหมดมืดดาวระยิบระยับ (Dark Mode Starfield) และคอมเมนต์แบบ Instagram Nested Replies
+| ฟีดโหมดมืดพร้อมดาวระยิบระยับ & Glowing Lock Badge | คอมเมนต์ & ตอบกลับแบบ Nested Replies (View/Hide) |
+| :---: | :---: |
+| <img src="./public/screenshots/feed-dark.png" alt="Feed Dark Mode Starfield" width="100%" /> | <img src="./public/screenshots/comments-dark.png" alt="Instagram Nested Comments Dark Mode" width="100%" /> |
+
+### 6. หน้าโปรไฟล์ในโหมดมืด (`/profile` Dark Mode)
+| โปรไฟล์โหมดมืดพร้อมพื้นหลังดาวระยิบระยับ |
+| :---: |
+| <img src="./public/screenshots/profile-dark.png" alt="Profile Dark Mode Starfield" width="70%" /> |
 
 ---
 
 ## ✨ เว็บนี้ทำอะไรได้บ้าง?
 
 - **🔒 ล็อกเนื้อหาฝั่งเซิร์ฟเวอร์จริง (Server-Side Time-Lock)** — ข้อความในแคปซูลจะถูกซ่อนไว้ฝั่งเซิร์ฟเวอร์ (`content: null`) จนกว่าจะถึงวันและเวลาเปิด (`unlock_at`) ที่ตั้งไว้ ป้องกันการแอบเปิดอ่านก่อนกำหนด
-- **🎉 อนิเมชันเปิดแคปซูลพร้อม Confetti (`/capsule/[id]`)** — เมื่อแคปซูลครบกำหนดเปิด ผู้ใช้สามารถกดปุ่ม **Open Capsule** เพื่อเปิดอ่านพร้อมเอฟเฟกต์ Confetti เฉลิมฉลอง
+- **🎉 เอฟเฟกต์ปลดล็อก Cinematic SVG + Confetti + เสียงกระดิ่ง (Web Audio API)** — แคปซูลที่ยังล็อกอยู่จะแสดง **Glowing Purple Lock Badge** ยืดหดตามขนาดรูปพร้อมเบลอ `24px` และเมื่อแคปซูลของตัวเองถึงเวลาเปิด กดปลดล็อกจะเล่นเอฟเฟกต์ห่วงกุญแจเด้งเปิด แสงกระจาย ดาว 4 แฉก Confetti และเสียงกระดิ่งใส ๆ (เปิด/ปิดเสียงได้ใน `/settings`)
+- **🌌 โหมดมืดดาวระยิบระยับ (Dark Mode Starfield) + iOS-Inspired Motion** — สลับ Light/Dark Mode ได้ทุกหน้า พร้อมพื้นหลังดาวระยิบระยับในโหมดมืด, แถบโหลดเปลี่ยนหน้าสีม่วงลาเวนเดอร์ และ Page Transition ลื่นไหลสไตล์ iOS
+- **💬 คอมเมนต์ & ตอบกลับแบบ Instagram Nested Replies + ปุ่มแปลภาษา** — แสดงเวลาจริง (`14h`, `2d`), ปุ่ม `View replies` / `Hide replies`, ปัดเพื่อตอบกลับ (Swipe-to-Reply), กดหัวใจคอมเมนต์, แปลภาษา (`See translation`) และลบคอมเมนต์ตัวเองผ่าน Custom Confirmation Modal
+- **👤 กดดูโปรไฟล์สาธารณะของคนอื่นได้ (`/profile/[userId]`) & Memory Wrapped · Mood Insights** — กดชื่อหรือรูปโปรไฟล์เพื่อเข้าไปดูสถิติและแคปซูลสาธารณะของคนอื่นได้ พร้อมกราฟสรุปสัดส่วนอารมณ์ประจำปี (**Mood Insights**) ในหน้าโปรไฟล์
 - **🗓️ ปฏิทินและตัวเลือกเวลาแบบ Clean Light UI** — ปฏิทินดีไซน์สะอาดตาโทนขาว-ม่วง Lavender (`#7657E8`) เลือกวัน ชั่วโมง นาที และ AM/PM พร้อมสรุปวันเวลาเปิดแบบเรียลไทม์
 - **🖼️ แนบรูปได้หลายใบ + สัดส่วนแบบ Instagram + เลื่อนครอปรูปได้** — อัปโหลดได้สูงสุด 4 รูปต่อแคปซูล บีบอัดอัตโนมัติ เลือกสัดส่วน `1:1`, `4:5`, `3:4`, `1.91:1`, `9:16` และลากเลื่อน/ซูมครอปตำแหน่งรูปได้ทั้งรูปโพสต์และรูปโปรไฟล์วงกลม
 - **😄 อารมณ์หลัก 6 แบบ + คัสตอมอารมณ์เองได้ (Custom Mood)** — เลือกอารมณ์พื้นฐาน หรือกด `+ Custom` เพื่อเลือกอิโมจิและพิมพ์ชื่ออารมณ์เองได้ทั้งไทยและอังกฤษ
