@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/export-removebg-preview.png" type="image/png" />
         <link rel="shortcut icon" href="/export-removebg-preview.png" type="image/png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Memory Capsule — Seal Moments for the Future</title>
+        <title>memory capsule</title>
       </head>
       <body className="antialiased bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 transition-colors duration-200">
         <ThemeProvider>
