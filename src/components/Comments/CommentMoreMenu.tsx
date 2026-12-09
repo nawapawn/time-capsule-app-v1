@@ -41,7 +41,7 @@ export default function CommentMoreMenu({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-5 z-30 min-w-[116px] rounded-xl bg-white dark:bg-neutral-900 border border-[#E9E7F2] dark:border-neutral-800 shadow-lg py-1">
+        <div className="absolute left-0 bottom-full mb-1.5 z-50 min-w-[116px] rounded-xl bg-white dark:bg-neutral-900 border border-[#E9E7F2] dark:border-neutral-800 shadow-lg py-1">
           <button
             type="button"
             onClick={() => {
