@@ -515,3 +515,37 @@ body {
     opacity: 0.45;
   }
 }
+
+
+/* ==========================================================================
+   Global Smooth Scrolling, Tactile Micro-Interactions & Selection Polish
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(118, 87, 232, 0.22);
+  color: inherit;
+}
+
+button,
+a {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -9,6 +9,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CapsuleProvider } from "@/context/CapsuleContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import DarkStarfield from "@/components/DarkStarfield";
+import RouteProgressBar from "@/components/RouteProgressBar";
+import PageTransition from "@/components/PageTransition";
 import "./globals.css";
 
 const NO_NAVBAR_PATHS = ["/", "/login", "/signup"];
@@ -29,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 transition-colors duration-200">
         <ThemeProvider>
+          <RouteProgressBar />
           <DarkStarfield />
           <AuthProvider>
             <CapsuleProvider>
@@ -36,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Navbar onOpenCreateCapsule={() => setShowCreateCapsule(true)} />
               )}
 
-              {children}
+              <PageTransition>{children}</PageTransition>
 
               {showCreateCapsule && (
                 <CreateCapsuleForm onClose={() => setShowCreateCapsule(false)} />
