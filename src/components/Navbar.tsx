@@ -18,6 +18,7 @@ import {
   LogIn,
   Sun,
   Moon,
+  Settings,
 } from "lucide-react";
 import ProfileAvatar from "./ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
@@ -327,7 +328,15 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
             );
           })}
         </div>
-        <div className="mb-6 mx-auto">
+        <div className="mb-6 mx-auto flex flex-col items-center gap-3">
+          <Link
+            href="/settings"
+            className={navLinkClass("/settings")}
+            aria-label="Settings"
+            title="Settings"
+          >
+            <Settings className="w-6 h-6" />
+          </Link>
           {user ? (
             <button
               onClick={handleLogout}
@@ -422,6 +431,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
               { name: "Search Capsules", href: "/search" },
               { name: "Saved Capsules", href: "/saved" },
               { name: "My Profile", href: "/profile" },
+              { name: "Settings", href: "/settings" },
               { name: "User Guide", href: "/#guide" },
               { name: "FAQ", href: "/#faq" },
             ].map((link) => (

@@ -172,10 +172,19 @@ export default function CreateCapsuleForm({
   const titleValue = watch("title") || "";
   const messageValue = watch("content") || "";
 
-  // Hydrate draft from localStorage in Create mode so refresh never loses text
+  // Hydrate defaults from Settings + draft from localStorage in Create mode
   useEffect(() => {
     if (isEditMode) return;
     try {
+      const settingsRaw = localStorage.getItem("mc_settings");
+      if (settingsRaw) {
+        const s = JSON.parse(settingsRaw) as {
+          defaultPrivate?: boolean;
+          defaultImageSize?: ImageSizeOption;
+        };
+        if (typeof s.defaultPrivate === "boolean") setIsPrivate(s.defaultPrivate);
+        if (s.defaultImageSize) setImageSize(s.defaultImageSize);
+      }
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const draft = JSON.parse(raw) as {
