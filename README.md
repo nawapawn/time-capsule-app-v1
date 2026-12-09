@@ -1,14 +1,14 @@
 <div align="center">
   <img src="./public/export-removebg-preview.png" alt="Memory Capsule Logo" width="110" />
   <h1>Memory Capsule</h1>
-  <p><strong>Seal today's memories for your future self.</strong></p>
+  <p><strong>ผนึกความทรงจำวันนี้ ส่งต่อให้ตัวคุณในอนาคต</strong></p>
   <p>
-    A full-stack digital time capsule web application powered by <strong>Next.js 15 (App Router)</strong>,
-    <strong>Cloudflare D1</strong>, and <strong>Google OAuth 2.0</strong>.
+    เว็บแอปพลิเคชันแคปซูลเวลาดิจิทัล (Digital Time Capsule) แบบ Full-Stack พัฒนาด้วย
+    <strong>Next.js 15 (App Router)</strong>, <strong>Cloudflare D1</strong> และ <strong>Google OAuth 2.0</strong>
   </p>
 
   <p>
-    <a href="https://memorycapsule.vercel.app"><strong>🌐 Live Demo: memorycapsule.vercel.app</strong></a>
+    <a href="https://memorycapsule.vercel.app"><strong>🌐 ทดลองใช้งานจริง: memorycapsule.vercel.app</strong></a>
   </p>
 
   <p>
@@ -22,128 +22,128 @@
 
 ---
 
-## 📸 Product Showcase
+## 📸 ภาพหน้าจอจริงจากระบบ (Product Showcase)
 
-### 1. Product Landing Page & Interactive User Guide (`/`)
+### 1. หน้าแรกแนะนำผลิตภัณฑ์และคู่มือการใช้งาน (`/`)
 <p align="center">
   <img src="./public/screenshots/landing.png" alt="Memory Capsule Landing Page" width="100%" />
 </p>
 
-### 2. Community Feed (`/feed`) & Real-Time Search (`/search`)
-| Community Feed & Mood Filters | Search & Discovery |
+### 2. หน้าฟีดชุมชน (`/feed`) และหน้าค้นหาแคปซูล (`/search`)
+| ฟีดความทรงจำและตัวกรองอารมณ์ | ค้นหาแคปซูลแบบเรียลไทม์ |
 | :---: | :---: |
 | <img src="./public/screenshots/feed.png" alt="Community Feed" width="100%" /> | <img src="./public/screenshots/search.png" alt="Search Capsules" width="100%" /> |
 
-### 3. Google-Only Sign In (`/login`) & Saved Bookmarks (`/saved`)
-| Google OAuth 2.0 Sign In | Saved Bookmarks |
+### 3. หน้าเข้าสู่ระบบด้วย Google (`/login`) และแคปซูลที่บันทึกไว้ (`/saved`)
+| เข้าสู่ระบบด้วย Google เท่านั้น | รายการแคปซูลที่บันทึกไว้ |
 | :---: | :---: |
 | <img src="./public/screenshots/login.png" alt="Google Sign In" width="100%" /> | <img src="./public/screenshots/saved.png" alt="Saved Capsules" width="100%" /> |
 
-### 4. Personal Profile, Dashboard & Time-Warp Timeline (`/profile`)
+### 4. หน้าโปรไฟล์ส่วนตัว แดชบอร์ดสถิติ และ Time-Warp Timeline (`/profile`)
 <p align="center">
   <img src="./public/screenshots/profile.png" alt="Profile & Time-Warp Timeline" width="100%" />
 </p>
 
 ---
 
-## ✨ What Memory Capsule Can Do
+## ✨ เว็บนี้ทำอะไรได้บ้าง?
 
-- **🔒 True Server-Side Time-Locking** — Capsule messages are redacted on the server (`content: null`) until the exact `unlock_at` timestamp arrives.
-- **🎉 Confetti Reveal Animation (`/capsule/[id]`)** — Opening an unlocked capsule for the first time triggers an interactive reveal + Canvas confetti burst.
-- **🗓️ Custom Clean Light Calendar & Time Picker** — Hand-crafted calendar, hour/minute/AM-PM selector, and live unlock summary with `#7657E8` lavender accents.
-- **🖼️ Multi-Image & Instagram Aspect Ratios + Interactive Cropper** — Attach up to 4 auto-compressed photos, choose `1:1`, `4:5`, `3:4`, `1.91:1`, or `9:16`, and drag/zoom to crop both post photos and your circular profile avatar.
-- **😄 Preset & Custom Moods** — Pick from 6 preset moods or create your own custom emoji + mood label.
-- **✏️ Edit Locked Capsules / Archive Opened Capsules** — Edit locked capsules before they open, toggle opened capsules between Public and Private, or delete capsules with confirmation.
-- **❤️ Social Feed, Likes, Comments & Bookmarks** — Filter by Mood, Locked/Unlocked status, and Latest/Popular; like, comment, bookmark, and share direct `/capsule/[id]` links.
-- **📊 Personal Dashboard & Time-Warp Timeline** — Track Total, Locked, Unlocked capsules, Total Views, Next Capsule Opening countdown, and your chronological timeline.
-- **📱 Full Mobile Responsive + Light/Dark Mode + Local Persistence** — Mobile bottom navigation, slide-in drawer, Light/Dark mode toggle, and `localStorage` caching + auto-saved drafts so refreshing never loses your work.
-
----
-
-## 🗺️ Route Map
-
-| Route | Description |
-| :--- | :--- |
-| `/` | Product Showcase Homepage & Interactive 5-Step User Guide |
-| `/login` | Passwordless Google OAuth 2.0 Sign-In |
-| `/feed` | Community Feed, Popular Memories & Mood/Status Filters (`/home` redirects here) |
-| `/search` | Real-time Cloudflare D1 Search with Filters |
-| `/saved` | Saved Bookmarks |
-| `/profile` | Personal Dashboard, Stats & Time-Warp Timeline |
-| `/profile/edit` | Edit Profile with Interactive Circular Avatar Cropper |
-| `/capsule/[id]` | Full Capsule Detail Page with Confetti Reveal, Likes & Comments |
+- **🔒 ล็อกเนื้อหาฝั่งเซิร์ฟเวอร์จริง (Server-Side Time-Lock)** — ข้อความในแคปซูลจะถูกซ่อนไว้ฝั่งเซิร์ฟเวอร์ (`content: null`) จนกว่าจะถึงวันและเวลาเปิด (`unlock_at`) ที่ตั้งไว้ ป้องกันการแอบเปิดอ่านก่อนกำหนด
+- **🎉 อนิเมชันเปิดแคปซูลพร้อม Confetti (`/capsule/[id]`)** — เมื่อแคปซูลครบกำหนดเปิด ผู้ใช้สามารถกดปุ่ม **Open Capsule** เพื่อเปิดอ่านพร้อมเอฟเฟกต์ Confetti เฉลิมฉลอง
+- **🗓️ ปฏิทินและตัวเลือกเวลาแบบ Clean Light UI** — ปฏิทินดีไซน์สะอาดตาโทนขาว-ม่วง Lavender (`#7657E8`) เลือกวัน ชั่วโมง นาที และ AM/PM พร้อมสรุปวันเวลาเปิดแบบเรียลไทม์
+- **🖼️ แนบรูปได้หลายใบ + สัดส่วนแบบ Instagram + เลื่อนครอปรูปได้** — อัปโหลดได้สูงสุด 4 รูปต่อแคปซูล บีบอัดอัตโนมัติ เลือกสัดส่วน `1:1`, `4:5`, `3:4`, `1.91:1`, `9:16` และลากเลื่อน/ซูมครอปตำแหน่งรูปได้ทั้งรูปโพสต์และรูปโปรไฟล์วงกลม
+- **😄 อารมณ์หลัก 6 แบบ + คัสตอมอารมณ์เองได้ (Custom Mood)** — เลือกอารมณ์พื้นฐาน หรือกด `+ Custom` เพื่อเลือกอิโมจิและพิมพ์ชื่ออารมณ์เองได้ทั้งไทยและอังกฤษ
+- **✏️ แก้ไขแคปซูลที่ยังไม่เปิด / ปิดเป็นส่วนตัวเมื่อเปิดแล้ว / ลบแคปซูล** — แคปซูลที่ยังไม่ถึงวันเปิดสามารถแก้ไขได้ทั้งหมด ส่วนที่เปิดแล้วสามารถสลับเป็น Private/Public หรือลบออกได้
+- **❤️ ฟีดชุมชน ไลก์ คอมเมนต์ และบุ๊กมาร์ก** — กรองตามอารมณ์ (Mood), สถานะ Locked/Unlocked, เรียงตาม Latest/Popular กดถูกใจ คอมเมนต์ แจ้งเตือน และแชร์ลิงก์ตรงไปหน้า `/capsule/[id]` ได้จริง
+- **📊 แดชบอร์ดส่วนตัว & Time-Warp Timeline** — แสดงสถิติรวม (Total, Locked, Unlocked, Total Views), การ์ดนับถอยหลังแคปซูลที่ใกล้เปิดที่สุด และไทม์ไลน์เรียงตามปี
+- **📱 รองรับมือถือเต็มรูปแบบ + Light/Dark Mode + แคชบน Local** — มี Bottom Navigation 5 เมนู + Slide-in Drawer บนมือถือ, สลับโหมดมืด/สว่าง และเก็บข้อมูลแคช + ร่างแคปซูลบน `localStorage` รีเฟรชแล้วไม่หาย
 
 ---
 
-## 🧠 Tech Stack, Tools & AI Workflow (What We Used & Why)
+## 🧠 เทคโนโลยี เครื่องมือ และ AI ที่ใช้พัฒนา (พร้อมเหตุผลว่าทำไมต้องใช้)
 
-### 1. Frontend & UI Engineering
-| Technology | Why We Chose It |
+### 1. ฝั่งหน้าบ้านและส่วนติดต่อผู้ใช้ (Frontend & UI)
+| เครื่องมือ / เทคโนโลยี | เหตุผลที่เลือกใช้ |
 | :--- | :--- |
-| **Next.js 15 (App Router)** | Combines React frontend and serverless API Routes (`/api/*`) in one unified project with fast routing and automatic code splitting. |
-| **React 19 + TypeScript** | Strict type safety across API responses, database mappers, and UI components to prevent runtime bugs. |
-| **Tailwind CSS v4** | Rapid, consistent Clean Light & Dark UI styling with responsive breakpoints (`360px`–`1280px+`) and zero unused CSS bloat. |
-| **Framer Motion** | Smooth, lightweight micro-interactions (modal transitions, capsule reveal animations, mobile menu drawer). |
-| **Lucide React** | Crisp, tree-shakeable vector icons that stay consistent across Desktop and Mobile. |
-| **React Hook Form + Zod** | Fast, zero-re-render form handling with strict schema validation shared between client forms and server APIs. |
-| **React Dropzone + HTML5 Canvas** | Drag-and-drop multi-image uploads with automatic client-side compression & interactive drag/zoom cropping (Instagram ratios + circular avatar) so images stay sharp yet lightweight for D1. |
+| **Next.js 15 (App Router)** | รวมทั้งหน้าเว็บ (Frontend) และ API Routes (`/api/*`) ไว้ในโปรเจกต์เดียว โหลดไว แบ่งโค้ดอัตโนมัติ และ Deploy ขึ้น Vercel ได้ทันที |
+| **React 19 + TypeScript** | ช่วยตรวจสอบชนิดข้อมูล (Type Safety) ตั้งแต่ฐานข้อมูล API จนถึง UI ลดข้อผิดพลาดตอนรันจริง |
+| **Tailwind CSS v4** | เขียนสไตล์ Clean Light/Dark UI ได้รวดเร็ว สม่ำเสมอทั้งเว็บ และจัดการ Responsive (`360px`–`1280px+`) ได้แม่นยำ |
+| **Framer Motion** | ทำแอนิเมชันลื่นๆ เช่น การเปิด Modal, การเปิดเผยแคปซูล และเมนูเลื่อนบนมือถือโดยไม่กินทรัพยากรเครื่อง |
+| **Lucide React** | ชุดไอคอนเวกเตอร์ที่คมชัด น้ำหนักเบา และเข้ากับดีไซน์มินิมอลของระบบ |
+| **React Hook Form + Zod** | จัดการฟอร์มได้ลื่นไหลไม่กระตุก พร้อมตรวจสอบความถูกต้องของข้อมูล (Validation) ทั้งฝั่งผู้ใช้และฝั่งเซิร์ฟเวอร์ |
+| **React Dropzone + HTML5 Canvas** | รองรับการลากวางหลายรูปภาพ บีบอัดขนาดอัตโนมัติ และสร้างตัวครอปรูปลาก/ซูมเองได้โดยไม่ต้องพึ่งไลบรารีหนักๆ |
 
-### 2. Backend, Database, Auth & Performance
-| Technology | Why We Chose It |
+### 2. ฝั่งหลังบ้าน ฐานข้อมูล ระบบยืนยันตัวตน และความเร็ว
+| เครื่องมือ / เทคโนโลยี | เหตุผลที่เลือกใช้ |
 | :--- | :--- |
-| **Cloudflare D1 (SQLite Edge DB)** | Serverless relational SQL database with zero cold-start server management, ideal for structured tables (`users`, `sessions`, `capsules`, `likes`, `bookmarks`, `comments`, `notifications`). |
-| **Google OAuth 2.0 (Google-Only)** | Passwordless, industry-standard authentication—no password storage risks and one-click onboarding for users. |
-| **Vercel Hosting & Edge CDN** | Automatic CI/CD deployments from GitHub with `Cache-Control` (`s-maxage` + `stale-while-revalidate`) for fast feed loading. |
-| **LocalStorage Stale-While-Revalidate Cache** | Caches user session, feed, saved capsules, profile capsules, and form drafts locally so page refreshes feel instant and never lose work. |
+| **Cloudflare D1 (SQLite Edge DB)** | ฐานข้อมูล SQL แบบ Serverless ที่ไม่ต้องดูแลเซิร์ฟเวอร์เอง เก็บข้อมูลเชิงสัมพันธ์ (`users`, `sessions`, `capsules`, `likes`, `bookmarks`, `comments`, `notifications`) ได้ครบและรวดเร็ว |
+| **Google OAuth 2.0 (Google เท่านั้น)** | เข้าสู่ระบบแบบไม่ต้องจำรหัสผ่าน ปลอดภัยตามมาตรฐานสากล และไม่ต้องเก็บรหัสผ่านผู้ใช้ไว้ในฐานข้อมูล |
+| **Vercel Hosting & Edge CDN** | Deploy อัตโนมัติทุกครั้งที่ Push โค้ด พร้อมตั้งค่า `Cache-Control` (`s-maxage` + `stale-while-revalidate`) ให้ฟีดโหลดข้อมูลได้ไวมาก |
+| **LocalStorage Cache & Auto-Draft** | แคชข้อมูลผู้ใช้ ฟีด และร่างแคปซูลไว้ในเครื่อง เพื่อให้เปิดหรือรีเฟรชหน้าเว็บแล้วเห็นข้อมูลทันทีไม่กระพริบ และข้อความที่กำลังเขียนไม่หาย |
 
-### 3. AI-Assisted Design & Development Workflow
-| Tool / Model | Role in This Project | Why We Used It |
+### 3. กระบวนการออกแบบและพัฒนาด้วย AI (AI-Assisted Workflow)
+| เครื่องมือ / โมเดล AI | บทบาทในโปรเจกต์นี้ | เหตุผลที่ต้องใช้ |
 | :--- | :--- | :--- |
-| **ChatGPT (GPT)** | UI/UX critique & visual mockup generation (Clean Light Calendar, Create Capsule modal, Privacy Dropdown, Mobile Login, 8-screen Mobile Design Board) | Enables rapid visual exploration and UX auditing through reference images before writing production code. |
-| **Google Antigravity (AGY)** + **Gemini 4 Neon** | Agentic software engineering — converting visual mockups into React/TypeScript code, building Cloudflare D1 APIs, running remote SQL migrations, capturing live screenshots via headless Chrome, typechecking (`tsc`), and automating Git commits/pushes | Bridges design-to-code end-to-end inside the real workspace with direct terminal, database, and repository control. |
+| **ChatGPT (GPT)** | ใช้วิเคราะห์ UX/UI จากภาพหน้าจอเดิม และออกแบบภาพ Mockup ต้นแบบ (ปฏิทิน Clean Light, หน้า Create Capsule, Privacy Dropdown, หน้า Login มือถือ และ Mobile UI Board 8 หน้า) | ช่วยให้เห็นภาพดีไซน์และจัดวางองค์ประกอบได้ชัดเจนก่อนลงมือเขียนโค้ดจริง ลดการแก้ซ้ำหลายรอบ |
+| **Google Antigravity (AGY)** รันด้วยโมเดล **Gemini 4 Neon** | รับภาพ Mockup จาก GPT มาพัฒนาเป็นโค้ดจริงทั้ง Frontend + Backend API, รัน SQL Migration ขึ้น Cloudflare D1, แคปภาพหน้าจอจริงด้วย Headless Chrome, ตรวจ TypeScript (`tsc`) และ Push ขึ้น GitHub อัตโนมัติ | ทำงานแบบ Agentic ครบวงจรในโปรเจกต์จริง เชื่อมต่อไฟล์ เทอร์มินัล ฐานข้อมูล และ Git ได้โดยตรง ทำให้แปลงดีไซน์เป็นเว็บที่ใช้งานได้จริงอย่างรวดเร็วและแม่นยำ |
 
 ---
 
-## 🛠️ Project Structure
+## 🗺️ โครงสร้างเส้นทาง URL (Route Map)
+
+| เส้นทาง URL | หน้าที่ |
+| :--- | :--- |
+| `/` | หน้า Homepage แนะนำผลิตภัณฑ์ & คู่มือสอนการใช้งาน 5 ขั้นตอน |
+| `/login` | หน้าเข้าสู่ระบบด้วยบัญชี Google |
+| `/feed` | หน้าฟีดชุมชน, Popular Memories และตัวกรอง (`/home` จะ Redirect มาที่นี่) |
+| `/search` | หน้าค้นหาแคปซูลแบบเรียลไทม์จาก Cloudflare D1 |
+| `/saved` | หน้าแคปซูลที่บันทึกไว้ (Bookmarks) |
+| `/profile` | หน้าโปรไฟล์ แดชบอร์ดสถิติ และ Time-Warp Timeline |
+| `/profile/edit` | หน้าแก้ไขโปรไฟล์พร้อมตัวเลื่อนครอปรูปวงกลม |
+| `/capsule/[id]` | หน้ารายละเอียดแคปซูลเดี่ยว พร้อม Confetti Reveal, ไลก์ และคอมเมนต์ |
+
+---
+
+## 🛠️ โครงสร้างไฟล์ในโปรเจกต์
 
 ```text
 time-capsule-app-v1/
 ├── migrations/
-│   ├── 0001_init.sql                # users, sessions, capsules, bookmarks, comments, notifications
-│   ├── 0002_likes.sql               # likes table & index
-│   └── 0003_capsule_media.sql       # multi-image JSON & Instagram aspect ratio columns
+│   ├── 0001_init.sql                # ตาราง users, sessions, capsules, bookmarks, comments, notifications
+│   ├── 0002_likes.sql               # ตาราง likes และ index
+│   └── 0003_capsule_media.sql       # คอลัมน์เก็บรูปหลายใบ (image_urls) และสัดส่วนรูป (image_size)
 ├── public/
-│   ├── export-removebg-preview.png  # Memory Capsule rocket logo
-│   └── screenshots/                 # Live app screenshots for Homepage Guide & README
+│   ├── export-removebg-preview.png  # โลโก้จรวด Memory Capsule
+│   └── screenshots/                 # ภาพหน้าจอจริงสำหรับคู่มือหน้าแรกและ README
 ├── src/
 │   ├── app/
-│   │   ├── api/                     # Auth (Google OAuth), Capsules, Likes, Comments, Bookmarks, Profile, Notifications
-│   │   ├── capsule/[id]/page.tsx    # Capsule Detail & Confetti Reveal
-│   │   ├── feed/page.tsx            # Community Feed
-│   │   ├── login/page.tsx           # Google-only Sign In
-│   │   ├── profile/                 # Profile Dashboard, Timeline & Edit Profile
-│   │   ├── saved/page.tsx           # Saved Bookmarks
-│   │   ├── search/page.tsx          # Real-Time Search
-│   │   └── page.tsx                 # Product Landing Page & User Guide
+│   │   ├── api/                     # API ทั้งหมด (Auth, Capsules, Likes, Comments, Bookmarks, Profile, Notifications)
+│   │   ├── capsule/[id]/page.tsx    # หน้ารายละเอียดแคปซูล & อนิเมชันเปิด
+│   │   ├── feed/page.tsx            # หน้าฟีดชุมชน
+│   │   ├── login/page.tsx           # หน้าเข้าสู่ระบบด้วย Google
+│   │   ├── profile/                 # หน้าโปรไฟล์, ไทม์ไลน์ และแก้ไขโปรไฟล์
+│   │   ├── saved/page.tsx           # หน้าแคปซูลที่บันทึกไว้
+│   │   ├── search/page.tsx          # หน้าค้นหา
+│   │   └── page.tsx                 # หน้า Homepage แนะนำผลิตภัณฑ์
 │   ├── components/                  # Navbar, CreateCapsuleForm, DateTimePicker, PrivacyDropdown, Croppers, Cards
 │   ├── context/                     # AuthContext, CapsuleContext, ThemeContext
-│   ├── lib/                         # Cloudflare D1 HTTP client (db.ts), Auth helpers, Capsule mapper
-│   └── types/                       # Shared TypeScript types & mood helpers
-├── .env.example                     # Environment variables template
-└── wrangler.jsonc                   # Cloudflare D1 configuration
+│   ├── lib/                         # ตัวเชื่อม Cloudflare D1 (db.ts), Auth helpers, Capsule mapper
+│   └── types/                       # TypeScript types และฟังก์ชันจัดการ Mood
+├── .env.example                     # ตัวอย่างตัวแปร Environment Variables
+└── wrangler.jsonc                   # ไฟล์ตั้งค่า Cloudflare D1
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 วิธีติดตั้งและรันในเครื่อง
 
-### 1. Install Dependencies
+### 1. ติดตั้งแพ็กเกจ
 ```bash
 npm install
 ```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local` and fill in your Google OAuth & Cloudflare D1 credentials:
+### 2. ตั้งค่า Environment Variables
+คัดลอกไฟล์ `.env.example` เป็น `.env.local` แล้วใส่ค่า Google OAuth และ Cloudflare D1:
 
 ```env
 GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
@@ -155,7 +155,7 @@ CLOUDFLARE_D1_DATABASE_ID=your-d1-database-id
 CLOUDFLARE_API_TOKEN=your-cloudflare-api-token-with-d1-edit
 ```
 
-### 3. Run Locally
+### 3. เริ่มรันเซิร์ฟเวอร์พัฒนา
 ```bash
 npm run dev
 ```
@@ -163,5 +163,5 @@ npm run dev
 ---
 
 <div align="center">
-  <p>Built with 💜 using Next.js, Tailwind CSS, Google OAuth & Cloudflare D1.</p>
+  <p>พัฒนาด้วย 💜 โดยใช้ Next.js, Tailwind CSS, Google OAuth และ Cloudflare D1</p>
 </div>
