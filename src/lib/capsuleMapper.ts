@@ -43,8 +43,18 @@ function parseImages(imageUrlsRaw?: string, fallbackSingle?: string): string[] {
 }
 
 function parseImageSize(size?: string): ImageSizeOption {
-  if (size === "medium" || size === "large") return size;
-  return "small";
+  if (
+    size === "1:1" ||
+    size === "4:5" ||
+    size === "3:4" ||
+    size === "1.91:1" ||
+    size === "9:16"
+  ) {
+    return size;
+  }
+  if (size === "large") return "1.91:1";
+  if (size === "medium") return "4:5";
+  return "1:1";
 }
 
 export function mapCapsuleRow(row: CapsuleRow): Capsule {

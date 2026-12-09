@@ -9,7 +9,7 @@ const updateLockedCapsuleSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(150).optional(),
   content: z.string().trim().min(1, "Content is required").max(5000).optional(),
   imageUrls: z.array(z.string().max(1_000_000)).max(4).optional(),
-  imageSize: z.enum(["small", "medium", "large"]).optional(),
+  imageSize: z.enum(["1:1", "4:5", "3:4", "1.91:1", "9:16"]).optional(),
   mood: z.string().trim().min(1).max(32).optional(),
   visibility: z.enum(["private", "public"]).optional(),
   unlockAt: z

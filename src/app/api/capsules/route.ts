@@ -11,7 +11,10 @@ const createCapsuleSchema = z.object({
   description: z.string().trim().max(300).optional().default(""),
   imageUrl: z.string().max(1_500_000).optional().default(""),
   imageUrls: z.array(z.string().max(1_000_000)).max(4).optional(),
-  imageSize: z.enum(["small", "medium", "large"]).optional().default("small"),
+  imageSize: z
+    .enum(["1:1", "4:5", "3:4", "1.91:1", "9:16"])
+    .optional()
+    .default("1:1"),
   mood: z.string().trim().min(1).max(32).default("Happy"),
   visibility: z.enum(["private", "public"]).default("private"),
   unlockAt: z.string().refine((val) => !Number.isNaN(Date.parse(val)), {

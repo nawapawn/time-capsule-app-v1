@@ -31,7 +31,7 @@ export interface UserProfile {
   createdAt?: string;
 }
 
-export type ImageSizeOption = "small" | "medium" | "large";
+export type ImageSizeOption = "1:1" | "4:5" | "3:4" | "1.91:1" | "9:16";
 
 export interface Capsule {
   id: string;

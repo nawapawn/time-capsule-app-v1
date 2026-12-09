@@ -48,8 +48,8 @@ interface CreateCapsuleFormProps {
 
 function compressImageToDataUrl(
   file: File,
-  maxWidth = 720,
-  quality = 0.72
+  maxWidth = 1080,
+  quality = 0.84
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -86,9 +86,11 @@ function getDefaultUnlockDate(): Date {
 }
 
 const IMAGE_SIZE_OPTIONS: { value: ImageSizeOption; label: string }[] = [
-  { value: "small", label: "Small" },
-  { value: "medium", label: "Medium" },
-  { value: "large", label: "Large" },
+  { value: "1:1", label: "1:1" },
+  { value: "4:5", label: "4:5" },
+  { value: "3:4", label: "3:4" },
+  { value: "1.91:1", label: "1.91:1" },
+  { value: "9:16", label: "9:16" },
 ];
 
 export default function CreateCapsuleForm({
@@ -109,7 +111,7 @@ export default function CreateCapsuleForm({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [images, setImages] = useState<string[]>([]);
-  const [imageSize, setImageSize] = useState<ImageSizeOption>("small");
+  const [imageSize, setImageSize] = useState<ImageSizeOption>("1:1");
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -138,7 +140,7 @@ export default function CreateCapsuleForm({
         setMood(c.mood?.name || moodOptions[0].name);
         setUnlockDate(new Date(c.unlockAt));
         setImages(c.images || []);
-        setImageSize(c.imageSize || "small");
+        setImageSize(c.imageSize || "1:1");
       })
       .catch(() => toast.error("Failed to load capsule for editing"))
       .finally(() => {
@@ -323,7 +325,7 @@ export default function CreateCapsuleForm({
       setIsPrivate(true);
       setUnlockDate(getDefaultUnlockDate());
       setImages([]);
-      setImageSize("small");
+      setImageSize("1:1");
       onClose?.();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to save capsule";
