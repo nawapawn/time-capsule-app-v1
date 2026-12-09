@@ -22,6 +22,22 @@
 
 ---
 
+## 👥 คณะผู้พัฒนา (งานกลุ่ม สมาชิก 4 คน)
+
+**นักศึกษาชั้นปีที่ 2 ปีการศึกษา 2568**  
+**สาขาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้**
+
+| ลำดับ | รหัสนักศึกษา |
+| :---: | :---: |
+| 1 | `6704101341` |
+| 2 | `6704101356` |
+| 3 | `6704101393` |
+| 4 | `6704101406` |
+
+- **GitHub Repository:** [github.com/nawapawn/time-capsule-app-v1](https://github.com/nawapawn/time-capsule-app-v1)
+
+---
+
 ## 📸 ภาพหน้าจอจริงจากระบบ (Product Showcase)
 
 ### 1. หน้าแรกแนะนำผลิตภัณฑ์และคู่มือการใช้งาน (`/`)
@@ -228,19 +244,6 @@ Implement a complete Mobile Responsive experience (360px–430px) while preservi
 
 ---
 
-## 👥 คณะผู้พัฒนา (งานกลุ่ม สมาชิก 4 คน)
-
-โปรเจกต์ **Memory Capsule** เป็นผลงานกลุ่มพัฒนาโดยสมาชิกจำนวน **4 คน**
-
-1. **นวพร อินธิแสง (Nawapawn Inthisang)** — [Facebook](https://www.facebook.com/nawapawn.inthisang?locale=th_TH) · [IG @chominnn](https://www.instagram.com/chominnn/) · [099-174-7968](tel:0991747968)
-2. **สมาชิกคนที่ 2** *(เพิ่มชื่อ-นามสกุล)*
-3. **สมาชิกคนที่ 3** *(เพิ่มชื่อ-นามสกุล)*
-4. **สมาชิกคนที่ 4** *(เพิ่มชื่อ-นามสกุล)*
-
-- **GitHub Repository:** [github.com/nawapawn/time-capsule-app-v1](https://github.com/nawapawn/time-capsule-app-v1)
-
----
-
 <div align="center">
-  <p>พัฒนาด้วย 💜 โดยใช้ Next.js, Tailwind CSS, Google OAuth และ Cloudflare D1</p>
+  <p>พัฒนาด้วย 💜 โดยนักศึกษาสาขาวิทยาการคอมพิวเตอร์ มหาวิทยาลัยแม่โจ้ · Next.js, Tailwind CSS, Google OAuth และ Cloudflare D1</p>
 </div>

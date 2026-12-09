@@ -796,9 +796,22 @@ export default function ProductLandingPage() {
           </h2>
           <div className="w-16 h-1 rounded-full bg-[#7657E8]/80 mx-auto mt-3" />
 
-          <p className="mt-4 text-sm text-[#6B7280] dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
-            โปรเจกต์นี้เป็นผลงานกลุ่มพัฒนาโดยสมาชิกจำนวน <strong className="text-[#111827] dark:text-white">4 คน</strong> สามารถดูซอร์สโค้ด โครงสร้างโปรเจกต์ และคู่มือการติดตั้งทั้งหมดได้บน GitHub
+          <p className="mt-4 text-sm sm:text-base font-medium text-[#111827] dark:text-neutral-200 max-w-xl mx-auto leading-relaxed">
+            นักศึกษาชั้นปีที่ 2 ปีการศึกษา 2568
+            <br />
+            สาขาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้
           </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {["6704101341", "6704101356", "6704101393", "6704101406"].map((sid) => (
+              <span
+                key={sid}
+                className="px-3.5 py-1.5 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 border border-[#E9E7F2] dark:border-violet-800/60 text-[#7657E8] dark:text-violet-300 text-xs sm:text-sm font-bold tabular-nums"
+              >
+                {sid}
+              </span>
+            ))}
+          </div>
 
           <div className="mt-7 flex justify-center">
             <a
