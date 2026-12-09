@@ -788,16 +788,16 @@ export default function ProductLandingPage() {
         <div className="max-w-3xl mx-auto bg-white dark:bg-neutral-900 rounded-3xl border border-[#E9E7F2] dark:border-neutral-800 shadow-[0_12px_36px_-12px_rgba(118,87,232,0.12)] px-6 py-10 sm:px-10 sm:py-12 text-center">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F1EDFF] dark:bg-violet-950/70 text-[#7657E8] dark:text-violet-300 text-xs font-bold tracking-wider uppercase">
             <Code2 className="w-3.5 h-3.5" />
-            Source Code
+            Team Project · 4 Members
           </span>
 
           <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold text-[#111827] dark:text-white tracking-tight">
-            Memory Capsule Repository
+            คณะผู้พัฒนา Memory Capsule
           </h2>
           <div className="w-16 h-1 rounded-full bg-[#7657E8]/80 mx-auto mt-3" />
 
           <p className="mt-4 text-sm text-[#6B7280] dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
-            ดูซอร์สโค้ด โครงสร้างโปรเจกต์ และคู่มือการติดตั้งทั้งหมดได้บน GitHub
+            โปรเจกต์นี้เป็นผลงานกลุ่มพัฒนาโดยสมาชิกจำนวน <strong className="text-[#111827] dark:text-white">4 คน</strong> สามารถดูซอร์สโค้ด โครงสร้างโปรเจกต์ และคู่มือการติดตั้งทั้งหมดได้บน GitHub
           </p>
 
           <div className="mt-7 flex justify-center">
