@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Lock,
   Unlock,
@@ -20,8 +20,16 @@ import {
   Database,
   Rocket,
   CheckCircle2,
+  Sun,
+  Moon,
+  Heart,
+  Search,
+  User,
+  LogIn,
+  BookOpen,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const FEATURES = [
   {
@@ -29,63 +37,115 @@ const FEATURES = [
     title: "True Server-Side Time-Lock",
     description:
       "Capsule contents stay sealed on Cloudflare D1 until the exact unlock timestamp arrives—no peeking early.",
-    accent: "bg-violet-100 text-violet-700",
-  },
-  {
-    icon: CalendarDays,
-    title: "Time-Warp Timeline",
-    description:
-      "Visualize every memory you have sealed across years on an interactive chronological timeline on your profile.",
-    accent: "bg-indigo-100 text-indigo-700",
+    accent: "bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300",
   },
   {
     icon: Sparkles,
-    title: "Mood & Photo Capsules",
+    title: "Confetti Reveal Animation",
     description:
-      "Tag your capsule with how you felt in the moment—Happy, Calm, Excited—and attach a cover photo.",
-    accent: "bg-amber-100 text-amber-700",
+      "When an unlocked capsule is opened for the first time, enjoy a celebratory confetti burst and smooth reveal.",
+    accent: "bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
+  },
+  {
+    icon: CalendarDays,
+    title: "Personal Dashboard & Timeline",
+    description:
+      "Track Total, Locked, Unlocked capsules, total views, next opening countdown, and your Time-Warp Timeline.",
+    accent: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300",
   },
   {
     icon: Globe,
-    title: "Public Community Feed",
+    title: "Smart Feed & Mood Filters",
     description:
-      "Share public countdowns with explorers worldwide, discover trending memories, and celebrate when they unlock.",
-    accent: "bg-emerald-100 text-emerald-700",
+      "Browse public capsules, filter by Mood (Happy, Calm, Excited...) or Locked/Unlocked status, and sort by Popular.",
+    accent: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
   },
   {
-    icon: Bookmark,
-    title: "Bookmarks & Comments",
+    icon: Heart,
+    title: "Likes, Comments & Bookmarks",
     description:
-      "Save capsules you want to revisit when they open, leave comments, and receive real-time notifications.",
-    accent: "bg-pink-100 text-pink-700",
+      "Like favorite capsules, leave comments, bookmark memories to revisit later, and share direct /capsule/[id] links.",
+    accent: "bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300",
   },
   {
     icon: ShieldCheck,
-    title: "Google OAuth & Private Vaults",
+    title: "Google OAuth & Auto Image Compression",
     description:
-      "Sign in securely with Google only. Keep personal letters strictly private or publish them to the feed.",
-    accent: "bg-sky-100 text-sky-700",
+      "Passwordless Google Sign-In only, Light/Dark Mode support, and automatic photo compression before saving to D1.",
+    accent: "bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300",
   },
 ];
 
-const STEPS = [
+const GUIDE_STEPS = [
   {
-    step: "01",
-    title: "Sign in with Google",
-    description:
-      "One-click Google OAuth creates your personal Memory Capsule vault instantly—no passwords to remember.",
+    id: "login",
+    step: "Step 1",
+    title: "Sign In with Google",
+    subtitle: "เข้าสู่ระบบอย่างปลอดภัยด้วยบัญชี Google",
+    image: "/screenshots/login.png",
+    href: "/login",
+    icon: LogIn,
+    points: [
+      "กดปุ่ม 'Continue with Google' เพื่อเข้าสู่ระบบแบบไม่ต้องจำรหัสผ่าน",
+      "ระบบสร้างบัญชีและ Session อัตโนมัติบนฐานข้อมูล Cloudflare D1",
+      "รองรับเฉพาะ Google OAuth 2.0 เพื่อความปลอดภัยสูงสุด",
+    ],
   },
   {
-    step: "02",
-    title: "Seal Your Memory",
-    description:
-      "Write a letter to your future self, pick a mood, upload a photo, choose Private or Public, and set the unlock date.",
+    id: "home",
+    step: "Step 2",
+    title: "Explore Feed & Create Capsules",
+    subtitle: "สำรวจแคปซูลสาธารณะ กรองอารมณ์ และสร้างแคปซูลใหม่",
+    image: "/screenshots/home.png",
+    href: "/home",
+    icon: Globe,
+    points: [
+      "กดปุ่ม '+' บนแถบด้านซ้ายเพื่อสร้างแคปซูลใหม่ พร้อมตั้งวันเวลาเปิด เลือกอารมณ์ และอัปโหลดรูป (บีบอัดอัตโนมัติ)",
+      "ใช้แถบ Filter กรองตาม Mood, สถานะ All / Locked / Unlocked และเรียงตาม Latest หรือ Popular",
+      "กดหัวใจ (Like), คอมเมนต์, บันทึก (Bookmark) หรือกดแชร์ลิงก์ตรงไปยังหน้า /capsule/[id]",
+    ],
   },
   {
-    step: "03",
-    title: "Countdown & Relive",
-    description:
-      "Watch the live countdown tick down. When the date arrives, your capsule unlocks automatically for you to relive.",
+    id: "search",
+    step: "Step 3",
+    title: "Search & Discover",
+    subtitle: "ค้นหาความทรงจำจากชื่อเรื่อง ผู้สร้าง หรืออารมณ์",
+    image: "/screenshots/search.png",
+    href: "/search",
+    icon: Search,
+    points: [
+      "พิมพ์คำค้นหาในช่อง Search เพื่อค้นหาจากฐานข้อมูล Cloudflare D1 แบบเรียลไทม์",
+      "จับคู่การค้นหากับตัวกรอง Mood และ Locked/Unlocked เพื่อหาแคปซูลที่ต้องการได้ทันที",
+      "คลิกที่การ์ดแคปซูลเพื่อเข้าสู่หน้าเต็มและร่วมนับถอยหลังหรือเปิดอ่านพร้อม Confetti",
+    ],
+  },
+  {
+    id: "saved",
+    step: "Step 4",
+    title: "Saved Bookmarks",
+    subtitle: "รวมแคปซูลที่คุณบันทึกไว้รอวันเปิด",
+    image: "/screenshots/saved.png",
+    href: "/saved",
+    icon: Bookmark,
+    points: [
+      "แคปซูลทุกอันที่คุณกดไอคอน Bookmark จะถูกบันทึกผูกกับบัญชี Google ของคุณใน D1",
+      "กลับมาติดตามเวลานับถอยหลังได้ง่ายๆ ในหน้า Saved Capsules",
+      "กดซ้ำที่ไอคอน Bookmark เพื่อนำออกจากรายการที่บันทึกได้ทุกเมื่อ",
+    ],
+  },
+  {
+    id: "profile",
+    step: "Step 5",
+    title: "Profile, Stats & Time-Warp Timeline",
+    subtitle: "แดชบอร์ดส่วนตัวและเส้นเวลาแคปซูลของคุณ",
+    image: "/screenshots/profile.png",
+    href: "/profile",
+    icon: User,
+    points: [
+      "ดูสถิติส่วนตัว (Total Capsules, Locked, Unlocked, Total Views) และการ์ด Next Capsule Opening",
+      "ดูแคปซูลทั้งหมดของคุณเรียงตามปีบน Time-Warp Timeline แบบอินเทอร์แอกทีฟ",
+      "จัดการแคปซูลส่วนตัว (Private) เปิดอ่านเมื่อครบกำหนด ลบแคปซูล หรือแก้ไขโปรไฟล์ได้ที่ Edit Profile",
+    ],
   },
 ];
 
@@ -96,23 +156,27 @@ const FAQS = [
   },
   {
     q: "Where is my data stored?",
-    a: "All users, capsules, bookmarks, comments, and notifications are stored in Cloudflare D1—Cloudflare's serverless SQL database running at the edge.",
+    a: "All users, sessions, capsules, likes, bookmarks, comments, and notifications are stored in Cloudflare D1—Cloudflare's serverless SQL database at the edge.",
   },
   {
-    q: "Why does Memory Capsule use Google Sign-In only?",
-    a: "Google OAuth 2.0 provides fast, passwordless, industry-standard authentication without storing sensitive passwords.",
+    q: "How do I open a capsule when the countdown finishes?",
+    a: "Click any unlocked capsule to open its /capsule/[id] detail page and tap 'Open Capsule' to trigger the celebratory Confetti & Reveal animation.",
   },
   {
-    q: "Can I share a capsule with friends?",
-    a: "Yes! Set your capsule visibility to Public and click the Share button to copy a direct link for anyone to watch the countdown.",
+    q: "Can I switch between Light Mode and Dark Mode?",
+    a: "Yes! Click the Sun/Moon icon in the top header or app Navbar at any time—your preference is saved automatically.",
   },
 ];
 
 export default function ProductLandingPage() {
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [activeGuideIdx, setActiveGuideIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [previewMode, setPreviewMode] = useState<"locked" | "unlocked">("locked");
-  const [demoSeconds, setDemoSeconds] = useState(365 * 86400 + 14 * 3600 + 27 * 60 + 42);
+  const [demoSeconds, setDemoSeconds] = useState(
+    365 * 86400 + 14 * 3600 + 27 * 60 + 42
+  );
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -126,10 +190,12 @@ export default function ProductLandingPage() {
   const mins = Math.floor((demoSeconds % 3600) / 60);
   const secs = demoSeconds % 60;
 
+  const activeGuide = GUIDE_STEPS[activeGuideIdx];
+
   return (
-    <div className="min-h-screen bg-white text-gray-900 font-sans selection:bg-violet-200">
+    <div className="min-h-screen bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 font-sans selection:bg-violet-200 dark:selection:bg-violet-900 transition-colors">
       {/* Sticky Top Navigation */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+      <header className="sticky top-0 z-50 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-gray-100 dark:border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
@@ -139,36 +205,48 @@ export default function ProductLandingPage() {
               height={36}
               className="object-contain"
             />
-            <span className="font-extrabold text-lg tracking-tight text-gray-900">
+            <span className="font-extrabold text-lg tracking-tight text-gray-900 dark:text-white">
               Memory Capsule
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
-            <a href="#features" className="hover:text-gray-900 transition">
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-neutral-300">
+            <a href="#guide" className="hover:text-gray-900 dark:hover:text-white transition">
+              User Guide
+            </a>
+            <a href="#features" className="hover:text-gray-900 dark:hover:text-white transition">
               Features
             </a>
-            <a href="#how-it-works" className="hover:text-gray-900 transition">
-              How It Works
-            </a>
-            <a href="#preview" className="hover:text-gray-900 transition">
+            <a href="#preview" className="hover:text-gray-900 dark:hover:text-white transition">
               Preview
             </a>
-            <a href="#faq" className="hover:text-gray-900 transition">
+            <a href="#faq" className="hover:text-gray-900 dark:hover:text-white transition">
               FAQ
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800 transition"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-amber-400" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </button>
             <Link
               href="/home"
-              className="hidden sm:inline-flex text-sm font-semibold text-gray-700 hover:text-gray-900 px-3 py-2 transition"
+              className="hidden sm:inline-flex text-sm font-semibold text-gray-700 dark:text-neutral-200 hover:text-gray-900 dark:hover:text-white px-3 py-2 transition"
             >
               Explore Feed
             </Link>
             <Link
               href={user ? "/home" : "/login"}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-black transition shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition shadow-sm"
             >
               {user ? "Open App" : "Sign In"}
               <ArrowRight className="w-4 h-4" />
@@ -178,14 +256,14 @@ export default function ProductLandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[radial-gradient(at_80%_20%,_#EDE9FE_0px,_transparent_50%),radial-gradient(at_15%_80%,_#FCE7F3_0px,_transparent_50%)] pt-16 pb-24 sm:pt-24 sm:pb-32">
+      <section className="relative overflow-hidden bg-[radial-gradient(at_80%_20%,_#EDE9FE_0px,_transparent_50%),radial-gradient(at_15%_80%,_#FCE7F3_0px,_transparent_50%)] dark:bg-[radial-gradient(at_80%_20%,_#2e1065_0px,_transparent_50%),radial-gradient(at_15%_80%,_#4c0519_0px,_transparent_50%)] pt-16 pb-24 sm:pt-24 sm:pb-32">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-violet-200 text-violet-700 text-xs font-semibold shadow-sm mb-6"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-neutral-900/90 border border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300 text-xs font-semibold shadow-sm mb-6"
             >
               <Database className="w-3.5 h-3.5" />
               Powered by Cloudflare D1 & Google OAuth
@@ -195,7 +273,7 @@ export default function ProductLandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.05 }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.1]"
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-[1.1]"
             >
               Seal today&apos;s memories for{" "}
               <span className="bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
@@ -207,7 +285,7 @@ export default function ProductLandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-6 text-lg text-gray-600 leading-relaxed max-w-xl"
+              className="mt-6 text-lg text-gray-600 dark:text-neutral-300 leading-relaxed max-w-xl"
             >
               Memory Capsule lets you write messages, capture moods, attach photos,
               and lock them until a future date. Keep them private in your personal
@@ -222,20 +300,21 @@ export default function ProductLandingPage() {
             >
               <Link
                 href={user ? "/profile" : "/login"}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gray-900 text-white font-semibold text-base hover:bg-black transition shadow-lg shadow-gray-900/15"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-semibold text-base hover:opacity-90 transition shadow-lg"
               >
                 <Rocket className="w-5 h-5" />
                 {user ? "Create a Capsule" : "Start Free with Google"}
               </Link>
-              <Link
-                href="/home"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-gray-800 font-semibold text-base border border-gray-200 hover:bg-gray-50 transition shadow-sm"
+              <a
+                href="#guide"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 font-semibold text-base border border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-800 transition shadow-sm"
               >
-                Explore Community Feed
-              </Link>
+                <BookOpen className="w-4 h-4" />
+                View Full Guide
+              </a>
             </motion.div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6 text-xs text-gray-500 font-medium">
+            <div className="mt-8 flex flex-wrap items-center gap-6 text-xs text-gray-500 dark:text-neutral-400 font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Free to use
               </span>
@@ -255,9 +334,9 @@ export default function ProductLandingPage() {
             transition={{ duration: 0.5, delay: 0.15 }}
             className="relative"
           >
-            <div className="bg-white rounded-3xl shadow-2xl shadow-violet-900/10 border border-gray-100 p-6 sm:p-8">
+            <div className="bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md rounded-3xl shadow-2xl shadow-violet-900/10 border border-gray-100 dark:border-neutral-800 p-6 sm:p-8">
               <div className="flex items-center justify-between mb-5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-xs font-semibold">
                   <Lock className="w-3.5 h-3.5" /> Time-Locked Capsule
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-semibold">
@@ -292,15 +371,15 @@ export default function ProductLandingPage() {
               </div>
 
               <div className="mt-5">
-                <h3 className="text-lg font-bold text-gray-900">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                   Letter to Myself Next Year
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 dark:text-neutral-400 mt-1">
                   Sealed securely until the countdown reaches zero.
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
+              <div className="mt-5 pt-4 border-t border-gray-100 dark:border-neutral-800 flex items-center justify-between text-xs text-gray-400">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-violet-500" /> Auto-unlocks on schedule
                 </span>
@@ -313,18 +392,140 @@ export default function ProductLandingPage() {
         </div>
       </section>
 
-      {/* Features Bento Grid */}
-      <section id="features" className="py-20 sm:py-28 bg-white">
+      {/* Complete Interactive Visual User Guide with Real Screenshots */}
+      <section
+        id="guide"
+        className="py-20 sm:py-28 bg-gray-50/70 dark:bg-neutral-900/40 border-y border-gray-100 dark:border-neutral-800"
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider">
+            <p className="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
+              Interactive User Guide
+            </p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
+              วิธีการใช้งาน Memory Capsule แบบเต็มรูปแบบ
+            </h2>
+            <p className="mt-3 text-gray-500 dark:text-neutral-400 text-sm sm:text-base">
+              เลือกดูทีละขั้นตอนพร้อมภาพหน้าจอจริงจากระบบ เพื่อเริ่มสร้างและแชร์แคปซูลความทรงจำของคุณ
+            </p>
+          </div>
+
+          {/* Step Tabs */}
+          <div className="mt-10 flex flex-wrap justify-center gap-2">
+            {GUIDE_STEPS.map((item, idx) => {
+              const Icon = item.icon;
+              const active = idx === activeGuideIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveGuideIdx(idx)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                    active
+                      ? "bg-violet-600 text-white shadow-md shadow-violet-600/20"
+                      : "bg-white dark:bg-neutral-900 text-gray-600 dark:text-neutral-300 border border-gray-200 dark:border-neutral-800 hover:border-violet-300"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.step}: {item.title}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Step Showcase */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeGuide.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25 }}
+              className="mt-10 grid lg:grid-cols-12 gap-8 items-center bg-white dark:bg-neutral-900 rounded-3xl border border-gray-200 dark:border-neutral-800 p-6 sm:p-8 shadow-xl"
+            >
+              {/* Browser Frame with Real Screenshot */}
+              <div className="lg:col-span-7">
+                <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-neutral-700 shadow-lg bg-gray-100 dark:bg-neutral-950">
+                  <div className="h-8 bg-gray-100 dark:bg-neutral-800 border-b border-gray-200 dark:border-neutral-700 flex items-center gap-1.5 px-3">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                    <span className="ml-2 text-[11px] text-gray-400 font-mono truncate">
+                      https://memorycapsule.vercel.app{activeGuide.href}
+                    </span>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeGuide.image}
+                    alt={activeGuide.title}
+                    className="w-full h-auto object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Step Instructions */}
+              <div className="lg:col-span-5 space-y-5">
+                <span className="inline-block px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-xs font-bold">
+                  {activeGuide.step} / {GUIDE_STEPS.length}
+                </span>
+
+                <div>
+                  <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white">
+                    {activeGuide.title}
+                  </h3>
+                  <p className="text-sm text-violet-600 dark:text-violet-400 font-medium mt-1">
+                    {activeGuide.subtitle}
+                  </p>
+                </div>
+
+                <ul className="space-y-3">
+                  {activeGuide.points.map((pt, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-neutral-300 leading-relaxed"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-2 flex items-center gap-3">
+                  <Link
+                    href={activeGuide.href}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition"
+                  >
+                    ลองใช้งานหน้านี้
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  {activeGuideIdx < GUIDE_STEPS.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveGuideIdx((i) => i + 1)}
+                      className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 text-sm font-semibold text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-800 transition"
+                    >
+                      ขั้นตอนถัดไป →
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* Features Bento Grid */}
+      <section id="features" className="py-20 sm:py-28 bg-white dark:bg-neutral-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <p className="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
               Features
             </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
               Everything you need to preserve moments
             </h2>
-            <p className="mt-3 text-gray-500">
-              Built from the ground up with real authentication, real database
+            <p className="mt-3 text-gray-500 dark:text-neutral-400">
+              Built from the ground up with real Google authentication, Cloudflare D1
               persistence, and genuine server-side time-locking.
             </p>
           </div>
@@ -335,17 +536,17 @@ export default function ProductLandingPage() {
               return (
                 <div
                   key={feat.title}
-                  className="p-6 rounded-2xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:shadow-lg hover:border-gray-200 transition-all"
+                  className="p-6 rounded-2xl border border-gray-100 dark:border-neutral-800 bg-gray-50/60 dark:bg-neutral-900/60 hover:bg-white dark:hover:bg-neutral-900 hover:shadow-lg transition-all"
                 >
                   <div
                     className={`w-11 h-11 rounded-xl flex items-center justify-center ${feat.accent}`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-gray-900">
+                  <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-white">
                     {feat.title}
                   </h3>
-                  <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                  <p className="mt-2 text-sm text-gray-600 dark:text-neutral-400 leading-relaxed">
                     {feat.description}
                   </p>
                 </div>
@@ -355,58 +556,28 @@ export default function ProductLandingPage() {
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-20 sm:py-28 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider">
-              How It Works
-            </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
-              Three simple steps to send a message through time
-            </h2>
-          </div>
-
-          <div className="mt-14 grid md:grid-cols-3 gap-8">
-            {STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm relative"
-              >
-                <span className="text-4xl font-black text-violet-100">
-                  {item.step}
-                </span>
-                <h3 className="mt-3 text-xl font-bold text-gray-900">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Interactive Locked vs Unlocked Preview */}
-      <section id="preview" className="py-20 sm:py-28 bg-white">
+      <section
+        id="preview"
+        className="py-20 sm:py-28 bg-gray-50 dark:bg-neutral-900/40 border-y border-gray-100 dark:border-neutral-800"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider">
+            <p className="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
               Interactive Preview
             </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
               See how time-locking protects your story
             </h2>
 
-            <div className="mt-6 inline-flex p-1 rounded-xl bg-gray-100">
+            <div className="mt-6 inline-flex p-1 rounded-xl bg-gray-200/70 dark:bg-neutral-800">
               <button
                 type="button"
                 onClick={() => setPreviewMode("locked")}
                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
                   previewMode === "locked"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-500 hover:text-gray-800"
+                    ? "bg-white dark:bg-neutral-950 text-gray-900 dark:text-white shadow-sm"
+                    : "text-gray-500 dark:text-neutral-400"
                 }`}
               >
                 <Lock className="w-4 h-4 inline mr-1.5" />
@@ -417,8 +588,8 @@ export default function ProductLandingPage() {
                 onClick={() => setPreviewMode("unlocked")}
                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
                   previewMode === "unlocked"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-500 hover:text-gray-800"
+                    ? "bg-white dark:bg-neutral-950 text-gray-900 dark:text-white shadow-sm"
+                    : "text-gray-500 dark:text-neutral-400"
                 }`}
               >
                 <Unlock className="w-4 h-4 inline mr-1.5" />
@@ -427,7 +598,7 @@ export default function ProductLandingPage() {
             </div>
           </div>
 
-          <div className="mt-10 bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
+          <div className="mt-10 bg-white dark:bg-neutral-900 rounded-3xl border border-gray-200 dark:border-neutral-800 shadow-xl overflow-hidden">
             {previewMode === "locked" ? (
               <div className="p-10 sm:p-14 text-center bg-gradient-to-br from-slate-900 to-violet-950 text-white">
                 <Lock className="w-12 h-12 mx-auto text-violet-300 mb-4" />
@@ -442,19 +613,19 @@ export default function ProductLandingPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-8 sm:p-12 bg-gradient-to-br from-emerald-50/70 to-white">
+              <div className="p-8 sm:p-12 bg-gradient-to-br from-emerald-50/70 to-white dark:from-emerald-950/30 dark:to-neutral-900">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                     <Unlock className="w-3.5 h-3.5" /> Unlocked Memory
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-semibold">
                     🤩 Excited
                   </span>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
                   Graduation Day Promise
                 </h3>
-                <p className="mt-4 text-gray-700 leading-relaxed">
+                <p className="mt-4 text-gray-700 dark:text-neutral-300 leading-relaxed">
                   “Hey future me! If you&apos;re reading this, we finally made it
                   through every late-night project and exam. I hope you&apos;re
                   still curious, kind, and building things you&apos;re proud of.”
@@ -466,13 +637,13 @@ export default function ProductLandingPage() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-20 sm:py-28 bg-gray-50 border-t border-gray-100">
+      <section id="faq" className="py-20 sm:py-28 bg-white dark:bg-neutral-950">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider">
+            <p className="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
               FAQ
             </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
               Frequently Asked Questions
             </h2>
           </div>
@@ -483,12 +654,12 @@ export default function ProductLandingPage() {
               return (
                 <div
                   key={item.q}
-                  className="bg-white rounded-2xl border border-gray-200 overflow-hidden"
+                  className="bg-gray-50/70 dark:bg-neutral-900 rounded-2xl border border-gray-200 dark:border-neutral-800 overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-gray-900"
+                    className="w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-gray-900 dark:text-white"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
@@ -498,7 +669,7 @@ export default function ProductLandingPage() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                    <div className="px-6 pb-5 text-sm text-gray-600 dark:text-neutral-400 leading-relaxed">
                       {item.a}
                     </div>
                   )}
@@ -510,8 +681,8 @@ export default function ProductLandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 px-4 sm:px-6 bg-white">
-        <div className="max-w-5xl mx-auto rounded-3xl bg-gray-900 text-white p-10 sm:p-16 text-center relative overflow-hidden">
+      <section className="py-20 px-4 sm:px-6 bg-white dark:bg-neutral-950">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-gray-900 dark:bg-violet-950/60 border border-gray-800 dark:border-violet-800/60 text-white p-10 sm:p-16 text-center">
           <h2 className="text-3xl sm:text-4xl font-extrabold">
             Ready to seal your first memory?
           </h2>
@@ -532,8 +703,8 @@ export default function ProductLandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-gray-100 py-10 px-4 sm:px-6 bg-white">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+      <footer className="border-t border-gray-100 dark:border-neutral-800 py-10 px-4 sm:px-6 bg-white dark:bg-neutral-950">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-neutral-400">
           <div className="flex items-center gap-2">
             <Image
               src="/export-removebg-preview.png"
@@ -541,7 +712,9 @@ export default function ProductLandingPage() {
               width={24}
               height={24}
             />
-            <span className="font-semibold text-gray-800">Memory Capsule</span>
+            <span className="font-semibold text-gray-800 dark:text-neutral-200">
+              Memory Capsule
+            </span>
           </div>
           <p>© {new Date().getFullYear()} Memory Capsule. Built with Next.js & Cloudflare D1.</p>
         </div>
