@@ -34,11 +34,6 @@
 | 3 | `6704101393` | — |
 | 4 | `6704101406` | — |
 
-- **GitHub Repository:** [github.com/nawapawn/time-capsule-app-v1](https://github.com/nawapawn/time-capsule-app-v1)
-- **Facebook:** [นวพร อินธิแสง](https://www.facebook.com/nawapawn.inthisang?locale=th_TH)
-- **Instagram:** [@chominnn](https://www.instagram.com/chominnn/)
-- **โทร:** [099-174-7968](tel:0991747968)
-
 ---
 
 ## 📸 ภาพหน้าจอจริงจากระบบ (Product Showcase)
