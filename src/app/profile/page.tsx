@@ -265,7 +265,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 relative overflow-hidden px-6 md:pl-24 pt-24 pb-20 transition-colors">
+    <main className="min-h-screen overflow-x-hidden bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 relative px-4 sm:px-6 md:pl-24 pt-20 sm:pt-24 pb-24 transition-colors">
       <Toaster position="top-center" />
 
       <AnimatePresence>

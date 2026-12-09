@@ -62,10 +62,16 @@ export default function SearchPage() {
     );
   };
 
+  const hasActiveFilters =
+    query.trim().length > 0 ||
+    selectedMood !== "all" ||
+    status !== "all" ||
+    sort !== "latest";
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-neutral-950 p-4 pt-20 md:pl-24 pb-20 flex flex-col items-center transition-colors">
+    <div className="min-h-screen overflow-x-hidden bg-gray-50 dark:bg-neutral-950 p-4 pt-20 md:pl-24 pb-24 flex flex-col items-center transition-colors">
       <Toaster position="top-center" />
-      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-900 dark:text-white">
+      <h1 className="text-2xl sm:text-4xl font-bold text-center mb-5 text-gray-900 dark:text-white">
         Search Capsules
       </h1>
 
@@ -76,11 +82,11 @@ export default function SearchPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by title, creator, or mood..."
-          className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm"
+          className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm text-sm sm:text-base"
         />
       </div>
 
-      <div className="w-full max-w-3xl mb-8">
+      <div className="w-full max-w-3xl mb-5">
         <CapsuleFilterBar
           selectedMood={selectedMood}
           onMoodChange={setSelectedMood}
@@ -91,11 +97,27 @@ export default function SearchPage() {
         />
       </div>
 
-      {loading && (
-        <p className="text-gray-500 dark:text-neutral-400 text-sm mb-4">
-          Searching capsules...
-        </p>
-      )}
+      <div className="w-full max-w-6xl flex items-center justify-between mb-4 px-1 text-xs sm:text-sm text-gray-500 dark:text-neutral-400">
+        <span>
+          {loading
+            ? "Searching capsules..."
+            : `${results.length} ${results.length === 1 ? "result" : "results"}`}
+        </span>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setSelectedMood("all");
+              setStatus("all");
+              setSort("latest");
+            }}
+            className="text-[#7657E8] font-semibold hover:underline"
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
         {results.length > 0

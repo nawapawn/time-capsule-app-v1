@@ -188,9 +188,12 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   ];
 
   const navLinkClass = (href?: string) => `
-    flex flex-col items-center justify-center p-2 rounded-full
-    text-gray-500 hover:bg-gray-100 hover:text-black
-    ${pathname === href ? "text-black bg-gray-100" : ""}
+    flex flex-col items-center justify-center p-2.5 rounded-full min-w-[44px] min-h-[44px]
+    ${
+      pathname === href
+        ? "text-[#7657E8] bg-[#F1EDFF] dark:bg-violet-950/60 dark:text-violet-300"
+        : "text-gray-500 hover:bg-gray-100 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+    }
     transition-all duration-150 ease-in-out
   `;
 
@@ -347,19 +350,23 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
         </div>
       </nav>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="fixed bottom-0 left-0 w-full h-14 z-40 md:hidden bg-white/90 backdrop-blur-md border-t border-gray-100">
-        <div className="flex justify-around items-center h-full max-w-lg mx-auto">
+      {/* Mobile Bottom Nav (5 items, emphasized purple Create button, safe-area support) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 w-full z-40 md:hidden bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-[#E9E7F2] dark:border-neutral-800 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="flex justify-around items-center h-16 max-w-lg mx-auto px-2">
           {navItems.map((item) => {
             const IconComponent = item.icon;
             return item.name === "Create" ? (
               <button
                 key={item.name}
+                type="button"
                 onClick={handleCreateClick}
-                className={navLinkClass()}
-                aria-label={item.name}
+                className="w-11 h-11 rounded-full bg-[#7657E8] hover:bg-[#6546D6] active:scale-95 text-white flex items-center justify-center shadow-md shadow-violet-500/30 transition"
+                aria-label="Create Capsule"
               >
-                <IconComponent className={iconClass()} />
+                <IconComponent className="w-6 h-6" />
               </button>
             ) : (
               <Link
@@ -368,28 +375,90 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
                 className={navLinkClass(item.href)}
                 aria-label={item.name}
               >
-                <IconComponent className={iconClass(item.href)} />
+                <IconComponent className="w-5 h-5" />
               </Link>
             );
           })}
         </div>
       </nav>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile Slide-in Drawer */}
       <div
-        className={`fixed top-14 right-4 z-50 w-56 transform transition-all duration-200 ${
-          menuOpen
-            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-            : "opacity-0 -translate-y-2 scale-95 pointer-events-none"
+        className={`fixed inset-0 bg-black/40 z-50 md:hidden transition-opacity duration-200 ${
+          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
-        role="menu"
+        onClick={() => setMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        className={`fixed top-0 right-0 h-full w-72 max-w-[82vw] z-50 md:hidden bg-white dark:bg-neutral-950 border-l border-[#E9E7F2] dark:border-neutral-800 shadow-2xl p-5 flex flex-col justify-between transform transition-transform duration-250 ${
+          menuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+        role="dialog"
+        aria-label="Mobile menu drawer"
       >
-        <div className="bg-white text-gray-800 p-2 rounded-xl shadow-xl border border-gray-100">
+        <div>
+          <div className="flex items-center justify-between pb-4 border-b border-[#F3F2F8] dark:border-neutral-800">
+            <div className="flex items-center gap-2">
+              <Logo />
+              <span className="font-bold text-gray-900 dark:text-white text-base">
+                Memory Capsule
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close menu"
+              className="p-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-800"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-1">
+            {[
+              { name: "Home (Landing)", href: "/" },
+              { name: "Explore Feed", href: "/feed" },
+              { name: "Search Capsules", href: "/search" },
+              { name: "Saved Capsules", href: "/saved" },
+              { name: "My Profile", href: "/profile" },
+              { name: "User Guide", href: "/#guide" },
+              { name: "FAQ", href: "/#faq" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                  pathname === link.href
+                    ? "bg-[#F1EDFF] text-[#7657E8] font-semibold"
+                    : "text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-900"
+                }`}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#F3F2F8] dark:border-neutral-800 space-y-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-900"
+          >
+            <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
+          </button>
+
           {user ? (
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 p-3 rounded-lg w-full text-left text-red-600 hover:bg-red-50 transition text-sm font-medium"
-              role="menuitem"
+              className="flex items-center justify-center gap-2 p-3 rounded-xl w-full text-red-600 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 transition text-sm font-semibold"
             >
               <LogOut className="w-4 h-4" />
               Log Out
@@ -398,15 +467,14 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 p-3 rounded-lg w-full text-left text-gray-800 hover:bg-gray-100 transition text-sm font-medium"
-              role="menuitem"
+              className="flex items-center justify-center gap-2 p-3 rounded-xl w-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold"
             >
               <LogIn className="w-4 h-4" />
               Sign In with Google
             </Link>
           )}
         </div>
-      </div>
+      </aside>
 
       <NotificationModal
         isOpen={modalOpen}

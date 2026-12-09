@@ -27,29 +27,62 @@ export default function SavedPage() {
   }, [user, authLoading, refreshSaved]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center pt-20 md:pl-24 px-4 pb-20">
+    <div className="min-h-screen overflow-x-hidden bg-gray-50 dark:bg-neutral-950 flex flex-col items-center pt-20 md:pl-24 px-4 pb-24 transition-colors">
       <Toaster position="top-center" />
-      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 text-gray-900">
+      <h1 className="text-2xl sm:text-4xl font-bold text-center mb-6 text-gray-900 dark:text-white">
         Saved Capsules
       </h1>
 
       {!authLoading && !user ? (
-        <div className="text-center py-16 px-6 bg-white rounded-3xl border border-gray-100 max-w-md w-full shadow-sm">
-          <Bookmark className="w-10 h-10 text-violet-500 mx-auto mb-3" />
-          <p className="text-gray-700 font-semibold">Sign in to view saved capsules</p>
-          <Link
-            href="/login"
-            className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-black transition"
-          >
-            Continue with Google
-          </Link>
+        <div className="text-center py-12 px-6 bg-white dark:bg-neutral-900 rounded-3xl border border-[#E9E7F2] dark:border-neutral-800 max-w-md w-full shadow-sm space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#F1EDFF] text-[#7657E8] flex items-center justify-center mx-auto">
+            <Bookmark className="w-7 h-7" />
+          </div>
+          <div>
+            <p className="text-gray-900 dark:text-white font-bold text-lg">
+              Sign in to view saved capsules
+            </p>
+            <p className="text-gray-500 dark:text-neutral-400 text-sm mt-1">
+              Bookmark interesting capsules from the community to revisit when they unlock.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2.5 pt-2">
+            <Link
+              href="/login"
+              className="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition"
+            >
+              Continue with Google
+            </Link>
+            <Link
+              href="/feed"
+              className="w-full py-3 rounded-xl border border-[#E9E7F2] dark:border-neutral-700 text-gray-700 dark:text-neutral-200 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-neutral-800 transition"
+            >
+              Explore Feed →
+            </Link>
+          </div>
         </div>
       ) : loading ? (
         <p className="text-gray-400 mt-10">Loading saved capsules...</p>
       ) : savedData.length === 0 ? (
-        <p className="text-gray-400 text-base text-center mt-10">
-          You have no saved capsules yet. Bookmark capsules from the feed to see them here.
-        </p>
+        <div className="text-center py-12 px-6 bg-white dark:bg-neutral-900 rounded-3xl border border-[#E9E7F2] dark:border-neutral-800 max-w-md w-full shadow-sm space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#F1EDFF] text-[#7657E8] flex items-center justify-center mx-auto">
+            <Bookmark className="w-7 h-7" />
+          </div>
+          <div>
+            <p className="text-gray-900 dark:text-white font-bold text-lg">
+              No saved capsules yet
+            </p>
+            <p className="text-gray-500 dark:text-neutral-400 text-sm mt-1">
+              Save interesting capsules from the community to read later.
+            </p>
+          </div>
+          <Link
+            href="/feed"
+            className="inline-flex items-center justify-center w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 transition"
+          >
+            Explore Feed →
+          </Link>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
           {savedData.map((c) => (
