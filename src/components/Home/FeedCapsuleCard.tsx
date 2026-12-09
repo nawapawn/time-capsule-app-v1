@@ -150,9 +150,6 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const [comments, setComments] = useState<CapsuleComment[]>([]);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [showComments, setShowComments] = useState(false);
-  const [commentText, setCommentText] = useState("");
-  const [replyingTo, setReplyingTo] = useState<CapsuleComment | null>(null);
-  const [submittingComment, setSubmittingComment] = useState(false);
   const cardSwipeRef = React.useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -197,39 +194,6 @@ const FeedCapsuleCard: React.FC<Props> = ({
       } finally {
         setCommentsLoaded(true);
       }
-    }
-  };
-
-  const handleAddComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = commentText.trim();
-    if (!text) return;
-
-    const finalContent = replyingTo
-      ? `@${replyingTo.authorName} ${text}`
-      : text;
-
-    setSubmittingComment(true);
-    try {
-      const res = await fetch(`/api/capsules/${capsule.id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: finalContent }),
-      });
-
-      if (res.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
-
-      if (res.ok) {
-        const data = (await res.json()) as { comment: CapsuleComment };
-        setComments((prev) => [data.comment, ...prev]);
-        setCommentText("");
-        setReplyingTo(null);
-      }
-    } finally {
-      setSubmittingComment(false);
     }
   };
 

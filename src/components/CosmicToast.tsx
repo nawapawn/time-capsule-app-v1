@@ -1,7 +1,7 @@
 // CosmicToast component สำหรับแสดง toast notification
 "use client"; // บอก Next.js ว่า component นี้ทำงานฝั่ง client
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion'; // สำหรับ animation แสดง/ซ่อน
 import { CheckCircle, X } from 'lucide-react'; // ไอคอน success และ close
 
