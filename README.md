@@ -192,66 +192,35 @@ npm run dev
 
 ## 📝 รวม Prompt ที่ใช้พัฒนา Memory Capsule (Prompt Library)
 
-สามารถคัดลอก Prompt ด้านล่างไปประยุกต์ใช้กับโปรเจกต์ถัดไปได้ทันที:
+รายการทั้งหมดที่สั่งพัฒนาและปรับปรุงในโปรเจกต์นี้ (เรียงตามลำดับ):
 
-<details>
-<summary><strong>1. ย้ายจาก Mock Data เป็น Cloudflare D1 + Google OAuth เท่านั้น + หน้า Landing Page</strong></summary>
-
-```text
-เปลี่ยนจากการ mock data เป็น Cloudflare ใช้ database (Cloudflare D1)
-login user ด้วย Google เท่านั้น ลบ Apple login ออก
-ลบ mock data และทำเว็บให้ใช้ได้จริงๆ
-จัดระเบียบไฟล์ เขียนใน README ด้วยว่าเว็บคืออะไร ทำอะไรได้บ้าง
-ทำหน้า homepage ออกมาเป็นเว็บไซต์แนะนำผลิตภัณฑ์แบบเต็มรูปแบบ
-```
-</details>
-
-<details>
-<summary><strong>2. ออกแบบ Date & Time Picker แบบ Clean Light UI (#7657E8)</strong></summary>
-
-```text
-Redesign the Date & Time Picker to a Clean Light UI matching the Sign In page:
-- Background: #FFFFFF, Primary Accent: #7657E8, Accent Light: #F1EDFF, Border: #E9E7F2
-- 7-column calendar grid without heavy borders, purple Sundays, muted gray out-of-month dates
-- Separate Hour, Minute, and AM/PM controls + dynamic Unlock Date Summary
-- Two-column on desktop, stacked on mobile, no native datetime-local popup
-```
-</details>
-
-<details>
-<summary><strong>3. ปรับโฉม Create Capsule Modal + Compact Privacy Dropdown + Minimal Lavender Scrollbar</strong></summary>
-
-```text
-Redesign Create Time Capsule modal in Clean Light UI:
-- Single instance of Title, Message (with character counter), Compact Privacy Dropdown (Private/Public aligned right), Mood selector (+ Custom Mood), Collapsible Date & Time Picker, Multi-image upload (up to 4 photos with Instagram aspect ratios 1:1, 4:5, 3:4, 1.91:1, 9:16 and interactive drag/zoom cropper)
-- Fixed Header & Footer (Cancel + #7657E8 Seal Capsule) with 4px minimal lavender scrollbar (#C9BDF5 / #7657E8)
-```
-</details>
-
-<details>
-<summary><strong>4. ออกแบบการ์ดโพสต์สไตล์ Instagram Feed × Memory Capsule (ใช้ Component เดียวกันทุกหน้า)</strong></summary>
-
-```text
-Redesign the Community Feed Cards inspired by Instagram Feed × Memory Capsule:
-- Top Post Header (avatar, name, relative time, three-dot menu with Edit/Archive Private/Delete/Full Page)
-- Hero Media Carousel with 1/3 counter, Mood badge top-right, prev/next controls, auto-adapting IG aspect ratio
-- Translucent lavender lock overlay with pulsing lock icon ONLY for locked capsules
-- Interaction Bar (Like with heart-pop, Comment, Views, Bookmark, Share), expandable Caption, and Lavender status pill
-- Reuse the exact same card component across Feed, Search, Saved, and Profile
-```
-</details>
-
-<details>
-<summary><strong>5. Mobile UX/UI ครบทุกหน้า + Motion Design System</strong></summary>
-
-```text
-Implement a complete Mobile Responsive experience (360px–430px) while preserving Desktop:
-- Fixed 5-item Bottom Navigation (purple emphasized Create button) + Slide-in Mobile Drawer
-- Sticky top navbar (overflow-x-clip), full-width CTAs, horizontal scrollable filters
-- Motion Design System: 250ms ease-out card entrance, 2.8s subtle lock pulse + expanding wave ring, spring heart-pop, and signature Capsule Opening Reveal with Confetti
-- Respect prefers-reduced-motion and preserve localStorage caching + auto-saved drafts
-```
-</details>
+1. ย้ายจาก Mock Data มาใช้ฐานข้อมูลจริง **Cloudflare D1** + ล็อกอินด้วย **Google OAuth 2.0 เท่านั้น** (ลบ Apple Login)
+2. สร้างหน้าแรก (`/`) เป็นเว็บไซต์แนะนำผลิตภัณฑ์และคู่มือสอนใช้งานแบบเต็มรูปแบบ พร้อม Sticky Navbar
+3. จัดระเบียบโครงสร้าง URL ทุกหน้าให้มาตรฐาน (`/`, `/login`, `/feed`, `/search`, `/saved`, `/profile`, `/profile/[userId]`, `/profile/edit`, `/settings`, `/capsule/[id]`)
+4. ปรับปรุง Profile Avatar และ Layout ให้ซิงก์ข้อมูลจากแหล่งเดียว (และซ่อนรูปโปรไฟล์เล็กมุมขวาบนเฉพาะหน้า `/profile`)
+5. ออกแบบ **Date & Time Picker** แบบ Clean Light UI (`#7657E8`) แทน Native Popup
+6. ปรับโฉม **Create Time Capsule Modal**: แก้ฟอร์มซ้ำ, เปลี่ยน Privacy เป็น Compact Dropdown, ปรับ Scrollbar เป็นสีม่วงบาง 4px ทั่วทั้งเว็บ
+7. เพิ่มฟีเจอร์แก้ไขแคปซูล (เฉพาะที่ยังไม่เปิด), ปรับเป็น Private เมื่อเปิดแล้ว, และปุ่มลบแคปซูล
+8. รองรับแนบรูปหลายใบ (สูงสุด 4 รูป) + เลือกสัดส่วนแบบ Instagram (`1:1`, `4:5`, `3:4`, `1.91:1`, `9:16`) + เลื่อน/ซูมครอปรูปได้ทั้งรูปโพสต์และรูปโปรไฟล์
+9. คัสตอมอารมณ์โพสต์เองได้ (**Custom Mood**) พร้อมตัวเลือกอิโมจิแยกหมวดหมู่
+10. เก็บแคชข้อมูลและร่างแคปซูลบน `localStorage` รีเฟรชแล้วไม่หาย + เพิ่มความเร็วโหลดด้วย Edge Cache & Skeleton Loader
+11. สร้างข้อมูลตัวอย่างผู้ใช้จริง 10 บัญชี / 10 โพสต์บน Cloudflare D1 แบบไฟล์เบา
+12. ออกแบบ **Mobile UX/UI ครบทุกหน้า** (360–430px) + Bottom Navigation 5 เมนู + Slide-in Drawer + ปรับหน้า Login มือถือ
+13. ปรับการ์ดโพสต์สไตล์ **Instagram Feed × Memory Capsule** ใช้ Component เดียวกันทุกหน้าและปรับขนาดตามสัดส่วนรูปอัตโนมัติ
+14. สร้างหน้า **Settings (`/settings`)** ปรับธีม, ค่าเริ่มต้น Privacy/Ratio, เสียงปลดล็อก และล้างแคช
+15. เพิ่มข้อมูลทีมพัฒนางานกลุ่ม 4 คน นักศึกษาชั้นปีที่ 2 ปีการศึกษา 2568 สาขาวิทยาการคอมพิวเตอร์ มหาวิทยาลัยแม่โจ้ ทั้งในเว็บและ README
+16. เปลี่ยน `window.confirm()` ทุกจุดเป็น **Custom Confirmation Modal** ดีไซน์เฉพาะของ Memory Capsule
+17. เพิ่ม **Swipe Gestures**: ปัดซ้าย-ขวาเปลี่ยนแท็บ, ปัดขอบซ้ายเปิด Drawer, ปัดคอมเมนต์เพื่อตอบกลับ (Swipe-to-Reply) และปัดการ์ดเพื่อ Save/Share
+18. เพิ่มปุ่มแปลภาษา (**See translation**) ในโพสต์และคอมเมนต์ + แสดงเวลาคอมเมนต์จริงจากฐานข้อมูล
+19. ออกแบบ **Glowing Purple Lock Badge (Animated SVG)** ยืดหดตามขนาดรูปโพสต์ พร้อมเพิ่มความเบลอรูปที่ยังล็อก (`blur-[24px]`)
+20. เพิ่มเอฟเฟกต์ **Cinematic SVG Unlock** เมื่อแคปซูลของตัวเองถึงเวลาเปิด + **Confetti** + **เสียงกระดิ่ง Web Audio API** (เปิด-ปิดได้ใน Settings)
+21. เพิ่มพื้นหลัง **ดาวระยิบระยับ (Dark Mode Starfield)** เมื่อเปิดโหมดมืด
+22. อัปเกรด **iOS-Inspired Motion System** (Page Transition, แถบโหลดเปลี่ยนหน้าสีม่วง, Spring Physics) + ทำให้โลโก้มุมซ้ายบนกดกลับหน้าแรกได้
+23. เพิ่มการหมุนลูกกลิ้งเมาส์ขึ้น-ลงบน **Popular Memories** เพื่อเลื่อนซ้าย-ขวาอัตโนมัติ
+24. ออกแบบระบบคอมเมนต์สไตล์ **Instagram Nested Replies** (`View replies` / `Hide replies`, ไลก์คอมเมนต์, ลบคอมเมนต์ตัวเองได้)
+25. เพิ่มหน้า **โปรไฟล์สาธารณะของคนอื่น (`/profile/[userId]`)** กดดูได้จากโพสต์และคอมเมนต์
+26. เพิ่มการ์ด **Memory Wrapped · Mood Insights** สรุปกราฟสัดส่วนอารมณ์ประจำปีในหน้า Profile
+27. แคปภาพหน้าจอจริงทุกหน้าทั้งโหมดสว่าง-โหมดมืด และอัปเดตลงหน้าแรก (`/`) และ `README.md` ครบทุกฟีเจอร์
 
 ---
 
