@@ -3,6 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { MotionConfig } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import { AuthProvider } from "@/context/AuthContext";
@@ -30,23 +31,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <title>memory capsule</title>
       </head>
       <body className="antialiased bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 transition-colors duration-200">
-        <ThemeProvider>
-          <RouteProgressBar />
-          <DarkStarfield />
-          <AuthProvider>
-            <CapsuleProvider>
-              {shouldShowNavbar && (
-                <Navbar onOpenCreateCapsule={() => setShowCreateCapsule(true)} />
-              )}
+        <MotionConfig reducedMotion="user">
+          <ThemeProvider>
+            <RouteProgressBar />
+            <DarkStarfield />
+            <AuthProvider>
+              <CapsuleProvider>
+                {shouldShowNavbar && (
+                  <Navbar onOpenCreateCapsule={() => setShowCreateCapsule(true)} />
+                )}
 
-              <PageTransition>{children}</PageTransition>
+                <PageTransition>{children}</PageTransition>
 
-              {showCreateCapsule && (
-                <CreateCapsuleForm onClose={() => setShowCreateCapsule(false)} />
-              )}
-            </CapsuleProvider>
-          </AuthProvider>
-        </ThemeProvider>
+                {showCreateCapsule && (
+                  <CreateCapsuleForm onClose={() => setShowCreateCapsule(false)} />
+                )}
+              </CapsuleProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </MotionConfig>
       </body>
     </html>
   );

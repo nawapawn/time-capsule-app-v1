@@ -549,3 +549,43 @@ button:active:not(:disabled) {
     transform: none;
   }
 }
+
+
+/* ==========================================================================
+   iOS-Inspired Global Motion Design Tokens
+   ========================================================================== */
+:root {
+  --ease-ios: cubic-bezier(0.35, 0, 0.15, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 300ms;
+  --duration-slow: 450ms;
+}
+
+.mc-ios-card {
+  transition:
+    transform var(--duration-normal) var(--ease-spring),
+    box-shadow var(--duration-normal) var(--ease-ios),
+    border-color var(--duration-normal) ease;
+}
+
+@media (hover: hover) {
+  .mc-ios-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(30, 20, 60, 0.08);
+  }
+  .dark .mc-ios-card:hover {
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

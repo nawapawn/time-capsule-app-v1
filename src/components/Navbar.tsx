@@ -30,16 +30,19 @@ interface NavbarProps {
 }
 
 const Logo = () => (
-  <Link href="/" className="cursor-pointer" aria-label="Memory Capsule Home">
-    <div className="flex items-center justify-center">
-      <Image
-        src="/export-removebg-preview.png"
-        alt="Memory Capsule Logo"
-        width={40}
-        height={40}
-        className="w-10 h-10 object-contain"
-      />
-    </div>
+  <Link
+    href="/"
+    className="cursor-pointer inline-flex items-center justify-center rounded-xl p-1 hover:scale-105 active:scale-95 transition-transform"
+    aria-label="Memory Capsule Home"
+    title="Memory Capsule Home"
+  >
+    <Image
+      src="/export-removebg-preview.png"
+      alt="Memory Capsule Logo"
+      width={40}
+      height={40}
+      className="w-10 h-10 object-contain"
+    />
   </Link>
 );
 
@@ -276,7 +279,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   return (
     <>
       {/* Top Header */}
-      <header className="fixed top-0 left-0 w-full h-14 z-40 flex items-center justify-between px-4 md:px-6 bg-white/70 backdrop-blur-md md:bg-transparent md:backdrop-blur-none">
+      <header className="fixed top-0 left-0 w-full h-14 z-40 flex items-center justify-between px-4 md:px-6 bg-white/70 backdrop-blur-md md:bg-transparent md:backdrop-blur-none md:pointer-events-none">
         {/* Mobile Left */}
         <div className="md:hidden flex items-center gap-2">
           <button
@@ -302,7 +305,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
         </div>
 
         {/* Desktop Right */}
-        <div className="hidden md:flex items-center gap-3 ml-auto">
+        <div className="hidden md:flex items-center gap-3 ml-auto md:pointer-events-auto">
           <button
             type="button"
             onClick={toggleTheme}
@@ -361,7 +364,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
       </header>
 
       {/* Desktop Left Sidebar */}
-      <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-30 border-r border-gray-100 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md">
+      <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-40 border-r border-gray-100 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md">
         <div className="pt-4 pb-8 flex justify-center items-center">
           <Logo />
         </div>
