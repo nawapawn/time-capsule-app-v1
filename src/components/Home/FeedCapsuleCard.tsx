@@ -28,6 +28,7 @@ import type { Capsule, CapsuleComment, ImageSizeOption } from "@/types";
 import ProfileAvatar from "../ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import CreateCapsuleForm from "../CreateCapsuleForm";
+import ConfirmationModal from "../ConfirmationModal";
 
 interface Props {
   capsule: Capsule;
@@ -91,6 +92,9 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const [deleted, setDeleted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     setCapsule(initialCapsule);
@@ -210,22 +214,24 @@ const FeedCapsuleCard: React.FC<Props> = ({
     }
   };
 
-  const handleDelete = async () => {
-    setMenuOpen(false);
-    if (!window.confirm("Are you sure you want to permanently delete this capsule?")) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/capsules/${capsule.id}`, { method: "DELETE" });
       if (res.ok) {
+        setShowDeleteModal(false);
         setDeleted(true);
         onDeleted?.(capsule.id);
         toast.success("Capsule deleted");
       } else {
-        toast.error("Failed to delete capsule");
+        setDeleteError("Failed to delete capsule. Please try again.");
       }
     } catch {
-      toast.error("Failed to delete capsule");
+      setDeleteError("Network error while deleting capsule.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -416,7 +422,11 @@ const FeedCapsuleCard: React.FC<Props> = ({
                   {isOwner && (
                     <button
                       type="button"
-                      onClick={handleDelete}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setDeleteError(null);
+                        setShowDeleteModal(true);
+                      }}
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition text-xs font-semibold text-left"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -438,6 +448,14 @@ const FeedCapsuleCard: React.FC<Props> = ({
               onClose={() => setShowEditModal(false)}
             />
           )}
+
+          <ConfirmationModal
+            isOpen={showDeleteModal}
+            loading={deleting}
+            error={deleteError}
+            onCancel={() => setShowDeleteModal(false)}
+            onConfirm={handleConfirmDelete}
+          />
         </div>
       </div>
 

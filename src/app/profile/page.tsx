@@ -22,6 +22,7 @@ import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import CapsuleCard from "@/components/CapsuleCard";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
+import ConfirmationModal from "@/components/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
 import { formatCountdown, formatViews } from "@/utils/capsuleUtils";
 import type { Capsule } from "@/types";
@@ -36,6 +37,9 @@ export default function ProfilePage() {
   const [loadingCapsules, setLoadingCapsules] = useState(true);
   const [selectedCapsule, setSelectedCapsule] = useState<Capsule | null>(null);
   const [editingCapsuleId, setEditingCapsuleId] = useState<string | null>(null);
+  const [deletingCapsuleId, setDeletingCapsuleId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [nextCountdown, setNextCountdown] = useState("");
 
@@ -126,19 +130,26 @@ export default function ProfilePage() {
     return () => clearInterval(t);
   }, [stats.nextOpening]);
 
-  const handleDeleteCapsule = async (id: string) => {
-    if (!window.confirm("Are you sure you want to permanently delete this capsule?")) {
-      return;
-    }
+  const handleConfirmDeleteCapsule = async () => {
+    if (!deletingCapsuleId || isDeleting) return;
+    setIsDeleting(true);
+    setDeleteError(null);
     try {
-      const res = await fetch(`/api/capsules/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/capsules/${deletingCapsuleId}`, {
+        method: "DELETE",
+      });
       if (res.ok) {
-        setCapsules((prev) => prev.filter((c) => c.id !== id));
+        setCapsules((prev) => prev.filter((c) => c.id !== deletingCapsuleId));
         setSelectedCapsule(null);
+        setDeletingCapsuleId(null);
         toast.success("Capsule deleted");
+      } else {
+        setDeleteError("Failed to delete capsule. Please try again.");
       }
     } catch {
-      toast.error("Failed to delete capsule");
+      setDeleteError("Network error while deleting capsule.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -592,7 +603,10 @@ export default function ProfilePage() {
 
                   <button
                     type="button"
-                    onClick={() => handleDeleteCapsule(selectedCapsule.id)}
+                    onClick={() => {
+                      setDeleteError(null);
+                      setDeletingCapsuleId(selectedCapsule.id);
+                    }}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-2 rounded-lg transition"
                   >
                     <Trash2 className="w-4 h-4" /> Delete
@@ -603,6 +617,14 @@ export default function ProfilePage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ConfirmationModal
+        isOpen={Boolean(deletingCapsuleId)}
+        loading={isDeleting}
+        error={deleteError}
+        onCancel={() => setDeletingCapsuleId(null)}
+        onConfirm={handleConfirmDeleteCapsule}
+      />
     </main>
   );
 }

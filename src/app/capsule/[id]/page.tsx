@@ -28,6 +28,7 @@ import ProfileAvatar from "@/components/ProfileAvatar";
 import ConfettiBurst from "@/components/ConfettiBurst";
 import CapsuleImages from "@/components/CapsuleImages";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
+import ConfirmationModal from "@/components/ConfirmationModal";
 import { useAuth } from "@/context/AuthContext";
 
 export default function CapsuleDetailPage() {
@@ -44,6 +45,9 @@ export default function CapsuleDetailPage() {
   const [revealed, setRevealed] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
   const [postingComment, setPostingComment] = useState(false);
 
@@ -165,17 +169,23 @@ export default function CapsuleDetailPage() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!capsule) return;
-    if (!window.confirm("Are you sure you want to permanently delete this capsule?")) {
-      return;
-    }
-    const res = await fetch(`/api/capsules/${capsule.id}`, { method: "DELETE" });
-    if (res.ok) {
-      toast.success("Capsule deleted");
-      router.push("/profile");
-    } else {
-      toast.error("Failed to delete capsule");
+  const handleConfirmDelete = async () => {
+    if (!capsule || deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/capsules/${capsule.id}`, { method: "DELETE" });
+      if (res.ok) {
+        setShowDeleteModal(false);
+        toast.success("Capsule deleted");
+        router.push("/profile");
+      } else {
+        setDeleteError("Failed to delete capsule. Please try again.");
+      }
+    } catch {
+      setDeleteError("Network error while deleting capsule.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -426,13 +436,24 @@ export default function CapsuleDetailPage() {
 
                 <button
                   type="button"
-                  onClick={handleDelete}
+                  onClick={() => {
+                    setDeleteError(null);
+                    setShowDeleteModal(true);
+                  }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete Capsule
                 </button>
               </div>
             )}
+
+            <ConfirmationModal
+              isOpen={showDeleteModal}
+              loading={deleting}
+              error={deleteError}
+              onCancel={() => setShowDeleteModal(false)}
+              onConfirm={handleConfirmDelete}
+            />
 
             {/* Action Bar */}
             <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-neutral-800">
