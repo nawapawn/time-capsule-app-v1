@@ -149,7 +149,7 @@ export default function HomePage() {
 
       {/* Filter Bar */}
       <div className="w-full flex justify-center mt-6">
-        <div className="w-full max-w-3xl">
+        <div className="w-full max-w-[640px]">
           <CapsuleFilterBar
             selectedMood={selectedMood}
             onMoodChange={setSelectedMood}
@@ -163,7 +163,7 @@ export default function HomePage() {
 
       {/* Community Feed */}
       <section className="w-full mt-6 flex justify-center">
-        <div className="grid grid-cols-1 gap-6 w-full max-w-3xl">
+        <div className="grid grid-cols-1 gap-6 w-full max-w-[640px]">
           {loading && feedData.length === 0 && (
             <>
               {[1, 2, 3].map((n) => (
