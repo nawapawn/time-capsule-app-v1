@@ -16,9 +16,11 @@ import {
   ChevronDown,
   Plus,
   Save,
+  Crop,
 } from "lucide-react";
 import DateTimePicker from "./DateTimePicker";
 import PrivacyDropdown from "./PrivacyDropdown";
+import ImageCropperModal from "../ImageCropperModal";
 import { moodOptions, type Capsule, type ImageSizeOption } from "@/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
@@ -116,6 +118,7 @@ export default function CreateCapsuleForm({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
   const [images, setImages] = useState<string[]>([]);
+  const [croppingIdx, setCroppingIdx] = useState<number | null>(null);
   const [imageSize, setImageSize] = useState<ImageSizeOption>("1:1");
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -658,14 +661,25 @@ export default function CreateCapsuleForm({
                       {images.map((src, idx) => (
                         <div
                           key={idx}
-                          className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#E9E7F2] shrink-0"
+                          className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#E9E7F2] shrink-0 group"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={src}
                             alt={`Photo ${idx + 1}`}
-                            className="w-full h-full object-cover"
+                            onClick={() => setCroppingIdx(idx)}
+                            className="w-full h-full object-cover cursor-pointer"
+                            title="Click to crop / reposition"
                           />
+                          <button
+                            type="button"
+                            onClick={() => setCroppingIdx(idx)}
+                            aria-label="Crop photo"
+                            title="Crop / Reposition"
+                            className="absolute bottom-1 left-1 w-5 h-5 rounded-full bg-[#7657E8]/90 text-white flex items-center justify-center hover:bg-[#6546D6] transition"
+                          >
+                            <Crop className="w-3 h-3" />
+                          </button>
                           <button
                             type="button"
                             onClick={() =>
@@ -702,6 +716,20 @@ export default function CreateCapsuleForm({
           )}
 
           {/* Pinned Footer */}
+          {croppingIdx !== null && images[croppingIdx] && (
+            <ImageCropperModal
+              imageSrc={images[croppingIdx]}
+              aspectRatio={imageSize}
+              onCancel={() => setCroppingIdx(null)}
+              onCropComplete={(cropped) => {
+                setImages((prev) =>
+                  prev.map((img, i) => (i === croppingIdx ? cropped : img))
+                );
+                setCroppingIdx(null);
+              }}
+            />
+          )}
+
           <div className="flex items-center gap-3 px-6 py-4 border-t border-[#F3F2F8] bg-[#FFFFFF] shrink-0">
             <button
               type="button"
