@@ -232,7 +232,7 @@ export default function CapsuleDetailPage() {
   const isOwner = Boolean(user && user.id === capsule.userId);
 
   return (
-    <main className="min-h-screen bg-gray-50/60 dark:bg-neutral-950 pt-20 md:pl-24 px-4 pb-24">
+    <main className="min-h-screen overflow-x-hidden bg-[#F8F9FC] dark:bg-neutral-950 pt-20 md:pl-24 px-4 pb-24">
       <Toaster position="top-center" />
       <ConfettiBurst active={showConfetti} />
 

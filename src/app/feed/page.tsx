@@ -120,7 +120,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white dark:bg-neutral-950 flex flex-col pt-16 md:pl-20 px-4 pb-24 relative transition-colors">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8F9FC] dark:bg-neutral-950 flex flex-col pt-16 md:pl-20 px-4 pb-24 relative transition-colors">
       <Toaster position="top-center" />
 
       {showCreateModal && (

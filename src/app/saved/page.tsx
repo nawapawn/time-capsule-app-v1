@@ -27,7 +27,7 @@ export default function SavedPage() {
   }, [user, authLoading, refreshSaved]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gray-50 dark:bg-neutral-950 flex flex-col items-center pt-20 md:pl-24 px-4 pb-24 transition-colors">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8F9FC] dark:bg-neutral-950 flex flex-col items-center pt-20 md:pl-24 px-4 pb-24 transition-colors">
       <Toaster position="top-center" />
       <h1 className="text-2xl sm:text-4xl font-bold text-center mb-6 text-gray-900 dark:text-white">
         Saved Capsules

@@ -265,7 +265,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white dark:bg-neutral-950 text-gray-900 dark:text-neutral-100 relative px-4 sm:px-6 md:pl-24 pt-20 sm:pt-24 pb-24 transition-colors">
+    <main className="min-h-screen overflow-x-hidden bg-[#F8F9FC] dark:bg-neutral-950 text-[#111827] dark:text-neutral-100 relative px-4 sm:px-6 md:pl-24 pt-20 sm:pt-24 pb-24 transition-colors">
       <Toaster position="top-center" />
 
       <AnimatePresence>
@@ -322,7 +322,7 @@ export default function ProfilePage() {
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/profile/edit"
-              className="px-5 py-2.5 rounded-xl bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800 text-sm font-medium border border-gray-300 dark:border-neutral-700 shadow-sm transition text-gray-700 dark:text-neutral-200"
+              className="px-5 py-2.5 rounded-xl bg-white dark:bg-neutral-900 hover:bg-[#F7F6FC] dark:hover:bg-neutral-800 text-sm font-semibold border border-[#E9E7F2] dark:border-neutral-700 shadow-sm transition text-[#111827] dark:text-neutral-200"
             >
               Edit Profile
             </Link>
@@ -330,7 +330,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-5 py-2.5 rounded-xl bg-gray-900 dark:bg-white hover:opacity-90 text-sm font-semibold shadow-md transition text-white dark:text-gray-900 inline-flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-[#7657E8] hover:bg-[#6546D6] text-sm font-semibold shadow-md shadow-[#7657E8]/20 transition text-white inline-flex items-center gap-2"
             >
               <Rocket size={16} /> New Capsule
             </button>
@@ -340,22 +340,22 @@ export default function ProfilePage() {
         {/* Personal Dashboard Stats */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
-            { label: "Total Capsules", value: stats.total, icon: Archive, color: "text-violet-600" },
-            { label: "Locked", value: stats.locked, icon: Lock, color: "text-amber-600" },
-            { label: "Unlocked", value: stats.unlocked, icon: Unlock, color: "text-emerald-600" },
-            { label: "Total Views", value: formatViews(stats.totalViews), icon: Eye, color: "text-sky-600" },
+            { label: "Total Capsules", value: stats.total, icon: Archive, color: "text-[#7657E8]" },
+            { label: "Locked", value: stats.locked, icon: Lock, color: "text-amber-500" },
+            { label: "Unlocked", value: stats.unlocked, icon: Unlock, color: "text-emerald-500" },
+            { label: "Total Views", value: formatViews(stats.totalViews), icon: Eye, color: "text-sky-500" },
           ].map((stat) => {
             const Icon = stat.icon;
             return (
               <div
                 key={stat.label}
-                className="p-4 rounded-2xl bg-gray-50/80 dark:bg-neutral-900/80 border border-gray-100 dark:border-neutral-800 flex flex-col gap-1"
+                className="p-4 rounded-[18px] bg-white dark:bg-neutral-900 border border-[#E9E7F2] dark:border-neutral-800 shadow-sm flex flex-col gap-1"
               >
                 <Icon className={`w-4 h-4 ${stat.color}`} />
-                <span className="text-2xl font-extrabold text-gray-900 dark:text-white">
+                <span className="text-2xl font-extrabold text-[#111827] dark:text-white">
                   {stat.value}
                 </span>
-                <span className="text-xs text-gray-500 dark:text-neutral-400">
+                <span className="text-xs text-[#6B7280] dark:text-neutral-400">
                   {stat.label}
                 </span>
               </div>
