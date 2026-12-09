@@ -31,6 +31,8 @@ export interface UserProfile {
   createdAt?: string;
 }
 
+export type ImageSizeOption = "small" | "medium" | "large";
+
 export interface Capsule {
   id: string;
   userId: string;
@@ -40,6 +42,8 @@ export interface Capsule {
   creator: string;
   creatorAvatar: string;
   imageSrc?: string;
+  images: string[];
+  imageSize: ImageSizeOption;
   mood: MoodOption;
   unlockAt: string; // ISO string
   visibility: "private" | "public";

@@ -14,6 +14,9 @@ import {
   Eye,
   Archive,
   ExternalLink,
+  Pencil,
+  Globe,
+  Shield,
 } from "lucide-react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -32,6 +35,7 @@ export default function ProfilePage() {
   const [capsules, setCapsules] = useState<Capsule[]>([]);
   const [loadingCapsules, setLoadingCapsules] = useState(true);
   const [selectedCapsule, setSelectedCapsule] = useState<Capsule | null>(null);
+  const [editingCapsuleId, setEditingCapsuleId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [nextCountdown, setNextCountdown] = useState("");
 
@@ -106,6 +110,9 @@ export default function ProfilePage() {
   }, [stats.nextOpening]);
 
   const handleDeleteCapsule = async (id: string) => {
+    if (!window.confirm("Are you sure you want to permanently delete this capsule?")) {
+      return;
+    }
     try {
       const res = await fetch(`/api/capsules/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -115,6 +122,33 @@ export default function ProfilePage() {
       }
     } catch {
       toast.error("Failed to delete capsule");
+    }
+  };
+
+  const handleTogglePrivacy = async (capsule: Capsule) => {
+    const nextVisibility = capsule.visibility === "private" ? "public" : "private";
+    try {
+      const res = await fetch(`/api/capsules/${capsule.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visibility: nextVisibility }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { capsule?: Capsule };
+        if (json.capsule) {
+          setCapsules((prev) =>
+            prev.map((c) => (c.id === capsule.id ? json.capsule! : c))
+          );
+          setSelectedCapsule(json.capsule);
+          toast.success(
+            nextVisibility === "private"
+              ? "Capsule archived as Private"
+              : "Capsule set to Public"
+          );
+        }
+      }
+    } catch {
+      toast.error("Failed to update privacy");
     }
   };
 
@@ -222,6 +256,18 @@ export default function ProfilePage() {
           <CreateCapsuleForm
             onCreate={(created) => setCapsules((prev) => [created, ...prev])}
             onClose={() => setIsCreateModalOpen(false)}
+          />
+        )}
+        {editingCapsuleId && (
+          <CreateCapsuleForm
+            editCapsuleId={editingCapsuleId}
+            onUpdate={(updated) => {
+              setCapsules((prev) =>
+                prev.map((c) => (c.id === updated.id ? updated : c))
+              );
+              setSelectedCapsule(updated);
+            }}
+            onClose={() => setEditingCapsuleId(null)}
           />
         )}
       </AnimatePresence>
@@ -482,21 +528,53 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              <div className="mt-6 pt-4 border-t border-gray-100 dark:border-neutral-800 flex items-center justify-between">
+              <div className="mt-6 pt-4 border-t border-gray-100 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={`/capsule/${selectedCapsule.id}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline"
                 >
-                  <ExternalLink className="w-4 h-4" /> Open Full Page
+                  <ExternalLink className="w-4 h-4" /> Full Page
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCapsule(selectedCapsule.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-2 rounded-lg transition"
-                >
-                  <Trash2 className="w-4 h-4" /> Delete
-                </button>
+                <div className="flex items-center gap-2">
+                  {selectedCapsule.isLocked ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetId = selectedCapsule.id;
+                        setSelectedCapsule(null);
+                        setEditingCapsuleId(targetId);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7657E8] bg-[#F1EDFF] hover:bg-[#E5DDFF] px-3 py-2 rounded-lg transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5" /> Edit
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePrivacy(selectedCapsule)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-neutral-200 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 px-3 py-2 rounded-lg transition"
+                    >
+                      {selectedCapsule.visibility === "private" ? (
+                        <>
+                          <Globe className="w-3.5 h-3.5" /> Make Public
+                        </>
+                      ) : (
+                        <>
+                          <Shield className="w-3.5 h-3.5" /> Archive Private
+                        </>
+                      )}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCapsule(selectedCapsule.id)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 px-3 py-2 rounded-lg transition"
+                  >
+                    <Trash2 className="w-4 h-4" /> Delete
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

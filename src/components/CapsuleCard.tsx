@@ -6,6 +6,7 @@ import { Lock, Unlock, Eye, Globe, Shield } from "lucide-react";
 import type { Capsule } from "@/types";
 import { formatCountdown, formatViews } from "@/utils/capsuleUtils";
 import ProfileAvatar from "./ProfileAvatar";
+import CapsuleImages from "./CapsuleImages";
 
 interface CapsuleCardProps {
   capsule: Capsule;
@@ -33,16 +34,20 @@ export default function CapsuleCard({ capsule }: CapsuleCardProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all">
-      {/* Cover */}
-      <div className="relative h-52 w-full bg-gradient-to-br from-slate-100 to-violet-50 overflow-hidden">
-        {capsule.imageSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={capsule.imageSrc}
+      {/* Cover / Multi-Image Gallery */}
+      <div className="relative w-full bg-gradient-to-br from-slate-100/70 to-violet-50/70 dark:from-neutral-900 dark:to-violet-950/40 p-3 overflow-hidden">
+        {capsule.images && capsule.images.length > 0 ? (
+          <CapsuleImages
+            images={capsule.images}
+            imageSize={capsule.imageSize}
             alt={capsule.title}
-            className={`w-full h-full object-cover ${isLocked ? "blur-md scale-105" : ""}`}
+            blurred={isLocked}
           />
-        ) : null}
+        ) : (
+          <div className="h-28 w-full flex items-center justify-center text-violet-300 dark:text-violet-700">
+            {isLocked ? <Lock className="w-8 h-8" /> : <Unlock className="w-8 h-8" />}
+          </div>
+        )}
 
         {/* Mood */}
         <div className="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full shadow-sm border border-gray-100">

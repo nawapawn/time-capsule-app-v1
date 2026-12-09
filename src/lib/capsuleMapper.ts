@@ -1,5 +1,5 @@
 // src/lib/capsuleMapper.ts
-import { getMoodByName, type Capsule } from "@/types";
+import { getMoodByName, type Capsule, type ImageSizeOption } from "@/types";
 
 export interface CapsuleRow {
   id: string;
@@ -8,6 +8,8 @@ export interface CapsuleRow {
   content: string;
   description: string;
   image_url: string;
+  image_urls?: string;
+  image_size?: string;
   mood: string;
   visibility: "private" | "public";
   unlock_at: string;
@@ -21,19 +23,54 @@ export interface CapsuleRow {
   comment_count?: number;
 }
 
+function parseImages(imageUrlsRaw?: string, fallbackSingle?: string): string[] {
+  if (imageUrlsRaw) {
+    try {
+      const parsed = JSON.parse(imageUrlsRaw);
+      if (Array.isArray(parsed)) {
+        const clean = parsed.filter(
+          (v): v is string => typeof v === "string" && v.trim().length > 0
+        );
+        if (clean.length > 0) return clean;
+      }
+    } catch {
+      // ignore invalid json
+    }
+  }
+  return fallbackSingle && fallbackSingle.trim().length > 0
+    ? [fallbackSingle]
+    : [];
+}
+
+function parseImageSize(size?: string): ImageSizeOption {
+  if (size === "medium" || size === "large") return size;
+  return "small";
+}
+
 export function mapCapsuleRow(row: CapsuleRow): Capsule {
+  return buildCapsule(row, false);
+}
+
+export function mapCapsuleRowForEdit(row: CapsuleRow): Capsule {
+  return buildCapsule(row, true);
+}
+
+function buildCapsule(row: CapsuleRow, includeLockedContent: boolean): Capsule {
   const unlockTime = new Date(row.unlock_at).getTime();
   const isLocked = Number.isFinite(unlockTime) && unlockTime > Date.now();
+  const images = parseImages(row.image_urls, row.image_url);
 
   return {
     id: row.id,
     userId: row.user_id,
     title: row.title,
-    content: isLocked ? null : row.content,
+    content: isLocked && !includeLockedContent ? null : row.content,
     description: row.description || undefined,
     creator: row.creator_name || "Explorer",
     creatorAvatar: row.creator_avatar || "",
-    imageSrc: row.image_url || undefined,
+    imageSrc: images[0] || undefined,
+    images,
+    imageSize: parseImageSize(row.image_size),
     mood: getMoodByName(row.mood),
     unlockAt: row.unlock_at,
     visibility: row.visibility,

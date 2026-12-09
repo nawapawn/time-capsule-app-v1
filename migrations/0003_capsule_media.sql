@@ -1,0 +1,2 @@
+ALTER TABLE capsules ADD COLUMN image_urls TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE capsules ADD COLUMN image_size TEXT NOT NULL DEFAULT 'small';

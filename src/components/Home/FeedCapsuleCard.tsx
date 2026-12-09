@@ -15,6 +15,7 @@ import {
 import { formatViews, formatCountdown } from "@/utils/capsuleUtils";
 import type { Capsule, CapsuleComment } from "@/types";
 import ProfileAvatar from "../ProfileAvatar";
+import CapsuleImages from "../CapsuleImages";
 
 interface Props {
   capsule: Capsule;
@@ -141,32 +142,37 @@ const FeedCapsuleCard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Cover Image (clickable to detail page) */}
+      {/* Cover / Multi-Image Gallery (respects user-selected size) */}
       <Link
         href={`/capsule/${capsule.id}`}
-        className={`block relative w-full overflow-hidden bg-gradient-to-br from-violet-100 via-indigo-50 to-pink-100 dark:from-violet-950/60 dark:via-neutral-900 dark:to-fuchsia-950/50 ${
-          isSmall ? "h-36" : "h-64 sm:h-72"
-        }`}
+        className="block relative w-full overflow-hidden bg-gradient-to-br from-violet-100/60 via-indigo-50/40 to-pink-100/50 dark:from-violet-950/50 dark:via-neutral-900 dark:to-fuchsia-950/40 p-3"
       >
-        {capsule.imageSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={capsule.imageSrc}
+        {capsule.images && capsule.images.length > 0 ? (
+          <CapsuleImages
+            images={capsule.images}
+            imageSize={capsule.imageSize}
             alt={capsule.title}
-            className={`w-full h-full object-cover transition-transform duration-300 hover:scale-105 ${
-              isLocked ? "blur-md scale-105" : ""
-            }`}
+            blurred={isLocked}
+            compact={isSmall}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-violet-300 dark:text-violet-700">
-            {isLocked ? <Lock className="w-12 h-12" /> : <Unlock className="w-12 h-12" />}
+          <div
+            className={`w-full flex items-center justify-center text-violet-300 dark:text-violet-700 ${
+              isSmall ? "h-24" : "h-32"
+            }`}
+          >
+            {isLocked ? (
+              <Lock className="w-10 h-10" />
+            ) : (
+              <Unlock className="w-10 h-10" />
+            )}
           </div>
         )}
 
         {isLocked && (
           <div className="absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-white p-4 text-center">
-            <Lock className="w-7 h-7 mb-1.5" />
-            <span className="text-xs font-semibold uppercase tracking-wider opacity-90">
+            <Lock className="w-6 h-6 mb-1" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider opacity-90">
               Time-Locked
             </span>
             <span className="text-sm font-bold mt-0.5">{countdown}</span>

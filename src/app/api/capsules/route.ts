@@ -9,7 +9,9 @@ const createCapsuleSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(150),
   content: z.string().trim().min(1, "Content is required").max(5000),
   description: z.string().trim().max(300).optional().default(""),
-  imageUrl: z.string().max(2_000_000).optional().default(""),
+  imageUrl: z.string().max(1_500_000).optional().default(""),
+  imageUrls: z.array(z.string().max(1_000_000)).max(4).optional(),
+  imageSize: z.enum(["small", "medium", "large"]).optional().default("small"),
   mood: z.string().trim().min(1).max(32).default("Happy"),
   visibility: z.enum(["private", "public"]).default("private"),
   unlockAt: z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
@@ -112,8 +114,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const { title, content, description, imageUrl, mood, visibility, unlockAt } =
-      parsed.data;
+    const {
+      title,
+      content,
+      description,
+      imageUrl,
+      imageUrls,
+      imageSize,
+      mood,
+      visibility,
+      unlockAt,
+    } = parsed.data;
+
+    const finalImages =
+      imageUrls && imageUrls.length > 0
+        ? imageUrls
+        : imageUrl
+        ? [imageUrl]
+        : [];
 
     const db = await getDB();
     const id = crypto.randomUUID();
@@ -121,8 +139,8 @@ export async function POST(request: Request) {
 
     await db
       .prepare(
-        `INSERT INTO capsules (id, user_id, title, content, description, image_url, mood, visibility, unlock_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO capsules (id, user_id, title, content, description, image_url, image_urls, image_size, mood, visibility, unlock_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         id,
@@ -130,7 +148,9 @@ export async function POST(request: Request) {
         title,
         content,
         description,
-        imageUrl,
+        finalImages[0] || "",
+        JSON.stringify(finalImages),
+        imageSize,
         mood,
         visibility,
         unlockIso

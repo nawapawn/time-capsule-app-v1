@@ -1,7 +1,7 @@
 // src/components/CreateCapsuleForm/index.tsx
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -15,15 +15,17 @@ import {
   Clock,
   ChevronDown,
   Plus,
+  Save,
 } from "lucide-react";
 import DateTimePicker from "./DateTimePicker";
 import PrivacyDropdown from "./PrivacyDropdown";
-import { moodOptions, type Capsule } from "@/types";
+import { moodOptions, type Capsule, type ImageSizeOption } from "@/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDropzone } from "react-dropzone";
 import { useCapsule } from "@/context/CapsuleContext";
 
 const MAX_MESSAGE_LENGTH = 3000;
+const MAX_IMAGES = 4;
 
 const capsuleSchema = z.object({
   title: z.string().trim().min(1, "Please enter the capsule title.").max(150),
@@ -37,14 +39,16 @@ const capsuleSchema = z.object({
 type CapsuleFormValues = z.infer<typeof capsuleSchema>;
 
 interface CreateCapsuleFormProps {
+  editCapsuleId?: string;
   onCreate?: (capsule: Capsule) => void;
+  onUpdate?: (capsule: Capsule) => void;
   onClose?: () => void;
 }
 
 function compressImageToDataUrl(
   file: File,
-  maxWidth = 1200,
-  quality = 0.78
+  maxWidth = 720,
+  quality = 0.72
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -80,11 +84,22 @@ function getDefaultUnlockDate(): Date {
   return d;
 }
 
+const IMAGE_SIZE_OPTIONS: { value: ImageSizeOption; label: string }[] = [
+  { value: "small", label: "Small" },
+  { value: "medium", label: "Medium" },
+  { value: "large", label: "Large" },
+];
+
 export default function CreateCapsuleForm({
+  editCapsuleId,
   onCreate,
+  onUpdate,
   onClose,
 }: CreateCapsuleFormProps) {
+  const isEditMode = Boolean(editCapsuleId);
   const { setFeedData } = useCapsule();
+
+  const [loadingInitial, setLoadingInitial] = useState(isEditMode);
   const [isPrivate, setIsPrivate] = useState(true);
   const [mood, setMood] = useState<string>(moodOptions[0].name);
   const [unlockDate, setUnlockDate] = useState<Date>(() =>
@@ -92,8 +107,8 @@ export default function CreateCapsuleForm({
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [dateError, setDateError] = useState<string | undefined>(undefined);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [images, setImages] = useState<string[]>([]);
+  const [imageSize, setImageSize] = useState<ImageSizeOption>("small");
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -108,25 +123,72 @@ export default function CreateCapsuleForm({
     defaultValues: { title: "", content: "" },
   });
 
+  useEffect(() => {
+    if (!editCapsuleId) return;
+    let active = true;
+    setLoadingInitial(true);
+    fetch(`/api/capsules/${editCapsuleId}?edit=1`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json: { capsule?: Capsule }) => {
+        if (!active || !json.capsule) return;
+        const c = json.capsule;
+        reset({ title: c.title, content: c.content || "" });
+        setIsPrivate(c.visibility === "private");
+        setMood(c.mood?.name || moodOptions[0].name);
+        setUnlockDate(new Date(c.unlockAt));
+        setImages(c.images || []);
+        setImageSize(c.imageSize || "small");
+      })
+      .catch(() => toast.error("Failed to load capsule for editing"))
+      .finally(() => {
+        if (active) setLoadingInitial(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [editCapsuleId, reset]);
+
   const messageValue = watch("content") || "";
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    setUploadError(null);
-    if (acceptedFiles.length > 0) {
-      const file = acceptedFiles[0];
-      if (file.size > 10 * 1024 * 1024) {
-        setUploadError("Image must be smaller than 10 MB.");
+  const onDrop = useCallback(
+    async (acceptedFiles: File[]) => {
+      setUploadError(null);
+      if (!acceptedFiles.length) return;
+
+      const remaining = MAX_IMAGES - images.length;
+      if (remaining <= 0) {
+        setUploadError(`You can attach up to ${MAX_IMAGES} images.`);
         return;
       }
-      setImageFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-    }
-  }, []);
+
+      const toProcess = acceptedFiles.slice(0, remaining);
+      const compressed: string[] = [];
+
+      for (const file of toProcess) {
+        if (file.size > 10 * 1024 * 1024) {
+          setUploadError("Each image must be smaller than 10 MB.");
+          continue;
+        }
+        try {
+          const dataUrl = await compressImageToDataUrl(file);
+          compressed.push(dataUrl);
+        } catch {
+          setUploadError("Failed to process one of the images.");
+        }
+      }
+
+      if (compressed.length > 0) {
+        setImages((prev) => [...prev, ...compressed].slice(0, MAX_IMAGES));
+      }
+    },
+    [images.length]
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { "image/*": [] },
-    multiple: false,
+    multiple: true,
+    maxFiles: MAX_IMAGES,
   });
 
   const handleDateChange = (next: Date) => {
@@ -165,20 +227,24 @@ export default function CreateCapsuleForm({
     setDateError(undefined);
     setIsLoading(true);
     try {
-      const imageUrl = imageFile ? await compressImageToDataUrl(imageFile) : "";
+      const payload = {
+        title: data.title,
+        content: data.content,
+        mood,
+        visibility: isPrivate ? "private" : "public",
+        unlockAt: unlockDate.toISOString(),
+        imageUrls: images,
+        imageSize,
+      };
 
-      const res = await fetch("/api/capsules", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: data.title,
-          content: data.content,
-          mood,
-          visibility: isPrivate ? "private" : "public",
-          unlockAt: unlockDate.toISOString(),
-          imageUrl,
-        }),
-      });
+      const res = await fetch(
+        isEditMode ? `/api/capsules/${editCapsuleId}` : "/api/capsules",
+        {
+          method: isEditMode ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
 
       if (res.status === 401) {
         toast.error("Please sign in with Google first.");
@@ -188,26 +254,29 @@ export default function CreateCapsuleForm({
 
       const json = (await res.json()) as { capsule?: Capsule; error?: string };
       if (!res.ok || !json.capsule) {
-        throw new Error(json.error || "Failed to create capsule");
+        throw new Error(json.error || "Failed to save capsule");
       }
 
-      if (json.capsule.visibility === "public") {
-        setFeedData((prev) => [json.capsule!, ...prev]);
+      if (isEditMode) {
+        onUpdate?.(json.capsule);
+        toast.success("Capsule updated!");
+      } else {
+        if (json.capsule.visibility === "public") {
+          setFeedData((prev) => [json.capsule!, ...prev]);
+        }
+        onCreate?.(json.capsule);
+        toast.success("Your Time Capsule has been sealed!");
       }
-
-      onCreate?.(json.capsule);
-      toast.success("Your Time Capsule has been sealed!");
 
       reset();
       setMood(moodOptions[0].name);
       setIsPrivate(true);
       setUnlockDate(getDefaultUnlockDate());
-      setImageFile(null);
-      setPreviewUrl(null);
+      setImages([]);
+      setImageSize("small");
       onClose?.();
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to create capsule";
+      const msg = err instanceof Error ? err.message : "Failed to save capsule";
       toast.error(msg);
     } finally {
       setIsLoading(false);
@@ -244,10 +313,12 @@ export default function CreateCapsuleForm({
               </div>
               <div>
                 <h2 className="text-xl font-bold text-[#111827] leading-tight">
-                  Create Time Capsule
+                  {isEditMode ? "Edit Time Capsule" : "Create Time Capsule"}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
-                  Seal a message, photo, or memory for your future self.
+                  {isEditMode
+                    ? "Update your sealed capsule before its unlock date."
+                    : "Seal a message, photo, or memory for your future self."}
                 </p>
               </div>
             </div>
@@ -263,206 +334,246 @@ export default function CreateCapsuleForm({
           </div>
 
           {/* Scrollable Form Content */}
-          <form
-            id="create-capsule-form"
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex-1 overflow-y-auto mc-modal-scroll px-6 py-5 space-y-5"
-            noValidate
-          >
-            {/* 1. Capsule Title */}
-            <div>
-              <label className="block text-sm font-semibold text-[#111827] mb-1.5">
-                Capsule Title <span className="text-rose-500">*</span>
-              </label>
-              <input
-                {...register("title")}
-                placeholder="e.g., A letter to my future self"
-                className="w-full px-3.5 py-2.5 border border-[#E9E7F2] rounded-xl bg-[#FFFFFF] text-[#111827] placeholder-[#B8B6C5] focus:ring-2 focus:ring-[#7657E8]/25 focus:border-[#7657E8] focus:outline-none text-sm transition"
-              />
-              {errors.title && (
-                <p className="text-xs text-rose-500 mt-1">
-                  {errors.title.message}
-                </p>
-              )}
+          {loadingInitial ? (
+            <div className="flex-1 flex items-center justify-center py-20 text-sm text-[#6B7280]">
+              <Loader2 className="w-5 h-5 animate-spin mr-2 text-[#7657E8]" />
+              Loading capsule...
             </div>
-
-            {/* 2. Message + Character Counter */}
-            <div>
-              <label className="block text-sm font-semibold text-[#111827] mb-1.5">
-                Message <span className="text-rose-500">*</span>
-              </label>
-              <textarea
-                {...register("content")}
-                rows={4}
-                placeholder="Write something meaningful to your future self..."
-                maxLength={MAX_MESSAGE_LENGTH}
-                className="w-full px-3.5 py-2.5 border border-[#E9E7F2] rounded-xl bg-[#FFFFFF] text-[#111827] placeholder-[#B8B6C5] focus:ring-2 focus:ring-[#7657E8]/25 focus:border-[#7657E8] focus:outline-none resize-none text-sm transition"
-              />
-              <div className="flex items-center justify-between mt-1">
-                {errors.content ? (
-                  <p className="text-xs text-rose-500">
-                    {errors.content.message}
-                  </p>
-                ) : (
-                  <span />
-                )}
-                <span className="text-xs text-[#6B7280] tabular-nums">
-                  {messageValue.length.toLocaleString()} /{" "}
-                  {MAX_MESSAGE_LENGTH.toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            {/* 3. Privacy Settings (Compact Dropdown) */}
-            <PrivacyDropdown isPrivate={isPrivate} onChange={setIsPrivate} />
-
-            {/* 4. Mood Selector */}
-            <div>
-              <label className="block text-sm font-semibold text-[#111827] mb-1.5">
-                Mood
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {moodOptions.map((m) => {
-                  const selected = mood === m.name;
-                  return (
-                    <button
-                      key={m.name}
-                      type="button"
-                      onClick={() => setMood(m.name)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
-                        selected
-                          ? "border-[#7657E8] bg-[#F1EDFF] text-[#7657E8]"
-                          : "border-[#E9E7F2] bg-[#FFFFFF] text-[#111827] hover:border-[#7657E8]/40"
-                      }`}
-                    >
-                      {m.emoji} {m.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 5. Unlock Date & Time */}
-            <div>
-              <label className="block text-sm font-semibold text-[#111827] mb-1.5">
-                Unlock Date &amp; Time <span className="text-rose-500">*</span>
-              </label>
-
-              <button
-                type="button"
-                onClick={() => setShowDatePicker((prev) => !prev)}
-                className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#E9E7F2] bg-[#FFFFFF] hover:border-[#7657E8]/60 transition text-left"
-              >
-                <div className="flex items-center gap-3 sm:gap-5 flex-wrap text-sm font-medium text-[#111827]">
-                  <span className="inline-flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#7657E8]" />
-                    {formattedDate}
-                  </span>
-                  <span className="hidden sm:inline text-[#E9E7F2]">|</span>
-                  <span className="inline-flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#7657E8]" />
-                    {formattedTime}
-                  </span>
-                </div>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#6B7280] shrink-0 transition-transform ${
-                    showDatePicker ? "rotate-180" : ""
-                  }`}
+          ) : (
+            <form
+              id="create-capsule-form"
+              onSubmit={handleSubmit(onSubmit)}
+              className="flex-1 overflow-y-auto mc-modal-scroll px-6 py-5 space-y-5"
+              noValidate
+            >
+              {/* 1. Capsule Title */}
+              <div>
+                <label className="block text-sm font-semibold text-[#111827] mb-1.5">
+                  Capsule Title <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  {...register("title")}
+                  placeholder="e.g., A letter to my future self"
+                  className="w-full px-3.5 py-2.5 border border-[#E9E7F2] rounded-xl bg-[#FFFFFF] text-[#111827] placeholder-[#B8B6C5] focus:ring-2 focus:ring-[#7657E8]/25 focus:border-[#7657E8] focus:outline-none text-sm transition"
                 />
-              </button>
-
-              {dateError && !showDatePicker && (
-                <p className="text-xs text-rose-500 mt-1">{dateError}</p>
-              )}
-
-              <AnimatePresence>
-                {showDatePicker && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden mt-3"
-                  >
-                    <DateTimePicker
-                      value={unlockDate}
-                      onChange={handleDateChange}
-                      error={dateError}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* 6. Attachment (Optional) */}
-            <div>
-              <label className="block text-sm font-semibold text-[#111827] mb-1.5">
-                Attachment{" "}
-                <span className="font-normal text-[#6B7280]">(Optional)</span>
-              </label>
-
-              <div
-                {...getRootProps()}
-                className={`rounded-2xl border border-dashed p-5 transition cursor-pointer ${
-                  isDragActive
-                    ? "border-[#7657E8] bg-[#F1EDFF]/60"
-                    : "border-[#E9E7F2] bg-[#FAFAFD] hover:border-[#7657E8]/50"
-                }`}
-              >
-                <input {...getInputProps()} />
-
-                <div className="flex flex-col items-center text-center gap-1">
-                  <div className="w-9 h-9 rounded-xl bg-[#F1EDFF] text-[#7657E8] flex items-center justify-center mb-1">
-                    <ImgIcon className="w-5 h-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-[#111827]">
-                    Drop image here or click to upload
+                {errors.title && (
+                  <p className="text-xs text-rose-500 mt-1">
+                    {errors.title.message}
                   </p>
-                  <p className="text-xs text-[#6B7280]">
-                    JPG, PNG, WebP (max 10 MB, auto-compressed)
-                  </p>
-                </div>
-
-                {previewUrl && (
-                  <div
-                    className="mt-4 flex items-center gap-3"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#E9E7F2] shrink-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={previewUrl}
-                        alt="Attachment preview"
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImageFile(null);
-                          setPreviewUrl(null);
-                        }}
-                        aria-label="Remove attachment"
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#111827]/80 text-white flex items-center justify-center hover:bg-rose-600 transition"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-
-                    <div
-                      {...getRootProps()}
-                      className="w-20 h-20 rounded-xl bg-[#F1EDFF]/60 border border-[#E9E7F2] flex items-center justify-center text-[#7657E8] hover:bg-[#F1EDFF] transition cursor-pointer"
-                      title="Replace image"
-                    >
-                      <Plus className="w-5 h-5" />
-                    </div>
-                  </div>
                 )}
               </div>
 
-              {uploadError && (
-                <p className="text-xs text-rose-500 mt-1">{uploadError}</p>
-              )}
-            </div>
-          </form>
+              {/* 2. Message + Character Counter */}
+              <div>
+                <label className="block text-sm font-semibold text-[#111827] mb-1.5">
+                  Message <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  {...register("content")}
+                  rows={4}
+                  placeholder="Write something meaningful to your future self..."
+                  maxLength={MAX_MESSAGE_LENGTH}
+                  className="w-full px-3.5 py-2.5 border border-[#E9E7F2] rounded-xl bg-[#FFFFFF] text-[#111827] placeholder-[#B8B6C5] focus:ring-2 focus:ring-[#7657E8]/25 focus:border-[#7657E8] focus:outline-none resize-none text-sm transition"
+                />
+                <div className="flex items-center justify-between mt-1">
+                  {errors.content ? (
+                    <p className="text-xs text-rose-500">
+                      {errors.content.message}
+                    </p>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="text-xs text-[#6B7280] tabular-nums">
+                    {messageValue.length.toLocaleString()} /{" "}
+                    {MAX_MESSAGE_LENGTH.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              {/* 3. Privacy Settings (Compact Dropdown) */}
+              <PrivacyDropdown isPrivate={isPrivate} onChange={setIsPrivate} />
+
+              {/* 4. Mood Selector */}
+              <div>
+                <label className="block text-sm font-semibold text-[#111827] mb-1.5">
+                  Mood
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {moodOptions.map((m) => {
+                    const selected = mood === m.name;
+                    return (
+                      <button
+                        key={m.name}
+                        type="button"
+                        onClick={() => setMood(m.name)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                          selected
+                            ? "border-[#7657E8] bg-[#F1EDFF] text-[#7657E8]"
+                            : "border-[#E9E7F2] bg-[#FFFFFF] text-[#111827] hover:border-[#7657E8]/40"
+                        }`}
+                      >
+                        {m.emoji} {m.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 5. Unlock Date & Time */}
+              <div>
+                <label className="block text-sm font-semibold text-[#111827] mb-1.5">
+                  Unlock Date &amp; Time <span className="text-rose-500">*</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setShowDatePicker((prev) => !prev)}
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#E9E7F2] bg-[#FFFFFF] hover:border-[#7657E8]/60 transition text-left"
+                >
+                  <div className="flex items-center gap-3 sm:gap-5 flex-wrap text-sm font-medium text-[#111827]">
+                    <span className="inline-flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-[#7657E8]" />
+                      {formattedDate}
+                    </span>
+                    <span className="hidden sm:inline text-[#E9E7F2]">|</span>
+                    <span className="inline-flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-[#7657E8]" />
+                      {formattedTime}
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#6B7280] shrink-0 transition-transform ${
+                      showDatePicker ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {dateError && !showDatePicker && (
+                  <p className="text-xs text-rose-500 mt-1">{dateError}</p>
+                )}
+
+                <AnimatePresence>
+                  {showDatePicker && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="overflow-hidden mt-3"
+                    >
+                      <DateTimePicker
+                        value={unlockDate}
+                        onChange={handleDateChange}
+                        error={dateError}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* 6. Multi-Image Attachment + Display Size Selector */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <label className="block text-sm font-semibold text-[#111827]">
+                    Photos{" "}
+                    <span className="font-normal text-[#6B7280]">
+                      ({images.length}/{MAX_IMAGES}, optional)
+                    </span>
+                  </label>
+
+                  {/* Image Display Size Selector */}
+                  <div className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-[#F7F6FC] border border-[#E9E7F2]">
+                    <span className="text-[11px] font-medium text-[#6B7280] px-2">
+                      Size:
+                    </span>
+                    {IMAGE_SIZE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setImageSize(opt.value)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                          imageSize === opt.value
+                            ? "bg-[#7657E8] text-white"
+                            : "text-[#6B7280] hover:text-[#111827]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  {...getRootProps()}
+                  className={`rounded-2xl border border-dashed p-4 transition cursor-pointer ${
+                    isDragActive
+                      ? "border-[#7657E8] bg-[#F1EDFF]/60"
+                      : "border-[#E9E7F2] bg-[#FAFAFD] hover:border-[#7657E8]/50"
+                  }`}
+                >
+                  <input {...getInputProps()} />
+
+                  <div className="flex flex-col items-center text-center gap-1">
+                    <div className="w-9 h-9 rounded-xl bg-[#F1EDFF] text-[#7657E8] flex items-center justify-center mb-1">
+                      <ImgIcon className="w-5 h-5" />
+                    </div>
+                    <p className="text-sm font-semibold text-[#111827]">
+                      Drop up to {MAX_IMAGES} images or click to upload
+                    </p>
+                    <p className="text-xs text-[#6B7280]">
+                      JPG, PNG, WebP (auto-compressed for fast loading)
+                    </p>
+                  </div>
+
+                  {images.length > 0 && (
+                    <div
+                      className="mt-4 flex items-center gap-2.5 flex-wrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {images.map((src, idx) => (
+                        <div
+                          key={idx}
+                          className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#E9E7F2] shrink-0"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={src}
+                            alt={`Photo ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImages((prev) =>
+                                prev.filter((_, i) => i !== idx)
+                              )
+                            }
+                            aria-label="Remove photo"
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#111827]/80 text-white flex items-center justify-center hover:bg-rose-600 transition"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+
+                      {images.length < MAX_IMAGES && (
+                        <div
+                          {...getRootProps()}
+                          className="w-16 h-16 rounded-xl bg-[#F1EDFF]/60 border border-[#E9E7F2] flex items-center justify-center text-[#7657E8] hover:bg-[#F1EDFF] transition cursor-pointer"
+                          title="Add another image"
+                        >
+                          <Plus className="w-5 h-5" />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {uploadError && (
+                  <p className="text-xs text-rose-500">{uploadError}</p>
+                )}
+              </div>
+            </form>
+          )}
 
           {/* Pinned Footer */}
           <div className="flex items-center gap-3 px-6 py-4 border-t border-[#F3F2F8] bg-[#FFFFFF] shrink-0">
@@ -477,15 +588,21 @@ export default function CreateCapsuleForm({
             <button
               type="submit"
               form="create-capsule-form"
-              disabled={isLoading}
+              disabled={isLoading || loadingInitial}
               className="flex-1 flex justify-center items-center gap-2 px-5 py-3 rounded-xl bg-[#7657E8] hover:bg-[#6546D6] active:scale-[0.99] text-white font-semibold text-sm transition disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 className="animate-spin w-4 h-4" />
+              ) : isEditMode ? (
+                <Save className="w-4 h-4" />
               ) : (
                 <Send className="w-4 h-4" />
               )}
-              {isLoading ? "Sealing Capsule..." : "Seal Capsule"}
+              {isLoading
+                ? "Saving..."
+                : isEditMode
+                ? "Save Changes"
+                : "Seal Capsule"}
             </button>
           </div>
         </motion.div>
