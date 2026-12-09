@@ -1,10 +1,10 @@
 // src/components/Navbar.tsx
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   Search,
@@ -133,13 +133,72 @@ interface NavItem {
   href?: string;
 }
 
+const TAB_ROUTES = ["/feed", "/search", "/saved", "/profile"];
+
 const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Mobile Swipe Gestures: Left-edge Swipe Drawer + Swipe Between Tabs
+  useEffect(() => {
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth >= 768) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, button, [data-no-tab-swipe]")) {
+        touchStartRef.current = null;
+        return;
+      }
+      const t = e.touches[0];
+      touchStartRef.current = { x: t.clientX, y: t.clientY };
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!touchStartRef.current || window.innerWidth >= 768) return;
+      const t = e.changedTouches[0];
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dy) > 45) return; // vertical scroll, ignore
+
+      // 1. Swipe left to close open drawer
+      if (menuOpen && dx < -55) {
+        setMenuOpen(false);
+        return;
+      }
+
+      // 2. Swipe right from left screen edge to open drawer
+      if (!menuOpen && start.x <= 28 && dx > 60) {
+        setMenuOpen(true);
+        return;
+      }
+
+      // 3. Swipe between main tabs (Feed <-> Search <-> Saved <-> Profile)
+      if (!menuOpen && Math.abs(dx) > 85) {
+        const currentIdx = TAB_ROUTES.indexOf(pathname);
+        if (currentIdx === -1) return;
+        if (dx < 0 && currentIdx < TAB_ROUTES.length - 1) {
+          router.push(TAB_ROUTES[currentIdx + 1]);
+        } else if (dx > 0 && currentIdx > 0) {
+          router.push(TAB_ROUTES[currentIdx - 1]);
+        }
+      }
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [menuOpen, pathname, router]);
 
   const fetchNotifications = useCallback(async () => {
     if (!user) {

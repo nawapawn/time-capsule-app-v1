@@ -29,6 +29,7 @@ import ProfileAvatar from "../ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import CreateCapsuleForm from "../CreateCapsuleForm";
 import ConfirmationModal from "../ConfirmationModal";
+import SwipeableCommentItem from "../SwipeableCommentItem";
 
 interface Props {
   capsule: Capsule;
@@ -113,7 +114,9 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState("");
+  const [replyingTo, setReplyingTo] = useState<CapsuleComment | null>(null);
   const [submittingComment, setSubmittingComment] = useState(false);
+  const cardSwipeRef = React.useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setLiked(Boolean(capsule.liked));
@@ -165,12 +168,16 @@ const FeedCapsuleCard: React.FC<Props> = ({
     const text = commentText.trim();
     if (!text) return;
 
+    const finalContent = replyingTo
+      ? `@${replyingTo.authorName} ${text}`
+      : text;
+
     setSubmittingComment(true);
     try {
       const res = await fetch(`/api/capsules/${capsule.id}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text }),
+        body: JSON.stringify({ content: finalContent }),
       });
 
       if (res.status === 401) {
@@ -182,6 +189,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
         const data = (await res.json()) as { comment: CapsuleComment };
         setComments((prev) => [data.comment, ...prev]);
         setCommentText("");
+        setReplyingTo(null);
       }
     } finally {
       setSubmittingComment(false);
@@ -650,8 +658,29 @@ const FeedCapsuleCard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* E. Caption */}
-      <div className="px-4 pb-3 space-y-1">
+      {/* E. Caption (supports safe Swipe Right = Save, Swipe Left = Share) */}
+      <div
+        data-no-tab-swipe
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          cardSwipeRef.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          if (!cardSwipeRef.current) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - cardSwipeRef.current.x;
+          const dy = t.clientY - cardSwipeRef.current.y;
+          cardSwipeRef.current = null;
+          if (Math.abs(dy) > 35) return;
+          if (dx > 75 && onBookmark) {
+            onBookmark(capsule);
+            toast.success(capsule.bookmarked ? "Removed from Saved" : "Saved capsule!");
+          } else if (dx < -75) {
+            onShare?.(capsule, shareRef ?? React.createRef());
+          }
+        }}
+        className="px-4 pb-3 space-y-1"
+      >
         <Link href={`/capsule/${capsule.id}`} className="block group">
           <h3 className="text-base font-bold text-[#111827] dark:text-white group-hover:text-[#7657E8] transition">
             {capsule.title}
@@ -698,15 +727,43 @@ const FeedCapsuleCard: React.FC<Props> = ({
         </Link>
       </div>
 
-      {/* Inline Comments Drawer */}
+      {/* Inline Comments Drawer (with Swipe-to-Reply) */}
       {showComments && (
-        <div className="px-4 pb-4 pt-3 border-t border-[#F3F2F8] dark:border-neutral-800 space-y-3">
+        <div
+          data-no-tab-swipe
+          className="px-4 pb-4 pt-3 border-t border-[#F3F2F8] dark:border-neutral-800 space-y-3"
+        >
+          {replyingTo && (
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 text-xs">
+              <div className="min-w-0 truncate">
+                <span className="font-bold text-[#7657E8]">
+                  Replying to {replyingTo.authorName}:
+                </span>{" "}
+                <span className="text-[#6B7280] dark:text-neutral-300">
+                  {replyingTo.content}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReplyingTo(null)}
+                className="text-[#7657E8] font-bold px-1"
+                aria-label="Cancel reply"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handleAddComment} className="flex gap-2">
             <input
               type="text"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Write a comment..."
+              placeholder={
+                replyingTo
+                  ? `Reply to ${replyingTo.authorName}...`
+                  : "Write a comment..."
+              }
               className="flex-1 text-sm px-3.5 py-2 rounded-xl border border-[#E9E7F2] dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7657E8]/30"
             />
             <button
@@ -723,22 +780,13 @@ const FeedCapsuleCard: React.FC<Props> = ({
               No comments yet. Be the first!
             </p>
           ) : (
-            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {comments.map((cm) => (
-                <div
+                <SwipeableCommentItem
                   key={cm.id}
-                  className="flex items-start gap-2.5 bg-gray-50 dark:bg-neutral-800/70 p-2.5 rounded-xl"
-                >
-                  <ProfileAvatar src={cm.authorAvatar} size={24} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#111827] dark:text-neutral-200">
-                      {cm.authorName}
-                    </p>
-                    <p className="text-xs text-[#6B7280] dark:text-neutral-300 break-words">
-                      {cm.content}
-                    </p>
-                  </div>
-                </div>
+                  comment={cm}
+                  onReply={(target) => setReplyingTo(target)}
+                />
               ))}
             </div>
           )}

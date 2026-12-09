@@ -29,6 +29,7 @@ import ConfettiBurst from "@/components/ConfettiBurst";
 import CapsuleImages from "@/components/CapsuleImages";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import SwipeableCommentItem from "@/components/SwipeableCommentItem";
 import { useAuth } from "@/context/AuthContext";
 
 export default function CapsuleDetailPage() {
@@ -49,6 +50,7 @@ export default function CapsuleDetailPage() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
+  const [replyingTo, setReplyingTo] = useState<CapsuleComment | null>(null);
   const [postingComment, setPostingComment] = useState(false);
 
   const loadCapsule = useCallback(async () => {
@@ -192,12 +194,15 @@ export default function CapsuleDetailPage() {
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!capsule || !commentText.trim()) return;
+    const finalContent = replyingTo
+      ? `@${replyingTo.authorName} ${commentText.trim()}`
+      : commentText.trim();
     setPostingComment(true);
     try {
       const res = await fetch(`/api/capsules/${capsule.id}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: commentText.trim() }),
+        body: JSON.stringify({ content: finalContent }),
       });
       if (res.status === 401) {
         router.push("/login");
@@ -207,6 +212,7 @@ export default function CapsuleDetailPage() {
         const data = (await res.json()) as { comment: CapsuleComment };
         setComments((prev) => [data.comment, ...prev]);
         setCommentText("");
+        setReplyingTo(null);
       }
     } finally {
       setPostingComment(false);
@@ -520,18 +526,43 @@ export default function CapsuleDetailPage() {
             Comments ({comments.length})
           </h2>
 
+          {replyingTo && (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#F1EDFF] dark:bg-violet-950/60 text-xs">
+              <div className="min-w-0 truncate">
+                <span className="font-bold text-[#7657E8]">
+                  Replying to {replyingTo.authorName}:
+                </span>{" "}
+                <span className="text-[#6B7280] dark:text-neutral-300">
+                  {replyingTo.content}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReplyingTo(null)}
+                className="text-[#7657E8] font-bold px-1"
+                aria-label="Cancel reply"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handlePostComment} className="flex gap-2">
             <input
               type="text"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Leave a note for this capsule..."
-              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-400"
+              placeholder={
+                replyingTo
+                  ? `Reply to ${replyingTo.authorName}...`
+                  : "Leave a note for this capsule..."
+              }
+              className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7657E8]/30"
             />
             <button
               type="submit"
               disabled={postingComment || !commentText.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#7657E8] hover:bg-[#6546D6] text-white text-sm font-semibold disabled:opacity-50 transition"
             >
               <Send className="w-4 h-4" /> Post
             </button>
@@ -542,27 +573,13 @@ export default function CapsuleDetailPage() {
               No comments yet. Be the first to say something!
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {comments.map((cm) => (
-                <div
+                <SwipeableCommentItem
                   key={cm.id}
-                  className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50 dark:bg-neutral-800/60"
-                >
-                  <ProfileAvatar src={cm.authorAvatar} size={32} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                        {cm.authorName}
-                      </p>
-                      <span className="text-[11px] text-gray-400">
-                        {new Date(cm.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-neutral-300 mt-0.5 break-words">
-                      {cm.content}
-                    </p>
-                  </div>
-                </div>
+                  comment={cm}
+                  onReply={(target) => setReplyingTo(target)}
+                />
               ))}
             </div>
           )}
