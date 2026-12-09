@@ -13,21 +13,25 @@ interface SwipeableCommentItemProps {
   onReply: (comment: CapsuleComment) => void;
 }
 
-function formatCommentTime(isoDate: string): string {
-  const ts = new Date(isoDate).getTime();
-  if (Number.isNaN(ts)) return "";
-  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+function parseUtcDate(raw: string): Date {
+  if (!raw) return new Date();
+  const normalized = raw.includes("T")
+    ? raw
+    : `${raw.replace(" ", "T")}Z`;
+  return new Date(normalized);
+}
+
+function formatCommentTime(raw: string): string {
+  const date = parseUtcDate(raw);
+  const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
   if (diffSec < 60) return "Just now";
   const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return `${mins}m`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return `${hrs}h`;
   const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(ts).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  if (days < 7) return `${days}d`;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 export default function SwipeableCommentItem({
@@ -61,12 +65,13 @@ export default function SwipeableCommentItem({
               <p className="text-xs font-semibold text-[#111827] dark:text-neutral-200 truncate">
                 {comment.authorName}
               </p>
-              <span
-                title={new Date(comment.createdAt).toLocaleString()}
-                className="text-[11px] text-[#9CA3AF] dark:text-neutral-500 shrink-0"
+              <time
+                dateTime={parseUtcDate(comment.createdAt).toISOString()}
+                title={parseUtcDate(comment.createdAt).toLocaleString()}
+                className="text-[11px] text-[#9CA3AF] dark:text-neutral-500 shrink-0 tabular-nums"
               >
                 {formatCommentTime(comment.createdAt)}
-              </span>
+              </time>
             </div>
             <button
               type="button"
