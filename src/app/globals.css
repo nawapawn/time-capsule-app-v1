@@ -305,3 +305,184 @@ body {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Cinematic SVG Unlock & Fade-Away Sequence (Zero Emoji)
+   ========================================================================== */
+.glb-shackle-group {
+  transform-origin: 474px 137px;
+}
+
+.glb-keyhole-group {
+  transform-origin: 450px 164px;
+}
+
+.glb-unlock-fx-layer {
+  pointer-events: none;
+}
+
+.glb-svg.glb-is-unlocking {
+  pointer-events: none;
+  cursor: default;
+}
+
+.glb-svg.glb-is-unlocked {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes glbShacklePopOpen {
+  0% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(2px) rotate(0deg); }
+  65% { transform: translateY(-14px) rotate(-18deg); }
+  100% { transform: translateY(-18px) rotate(-24deg); }
+}
+
+@keyframes glbKeyholeIlluminate {
+  0% { filter: brightness(1); transform: scale(1); }
+  35% { filter: brightness(3.2) drop-shadow(0 0 12px #ffffff); transform: scale(1.18); }
+  100% { filter: brightness(2); transform: scale(1.25); opacity: 0; }
+}
+
+@keyframes glbEmblemFadeAway {
+  0% { transform: scale(1); opacity: 1; filter: brightness(1) blur(0px); }
+  22% { transform: scale(0.95); opacity: 1; filter: brightness(1.25) blur(0px); }
+  44% { transform: scale(1.09); opacity: 1; filter: brightness(1.75) blur(0px); }
+  100% { transform: scale(1.26); opacity: 0; filter: brightness(2.2) blur(10px); }
+}
+
+@keyframes glbBeamFadeAway {
+  0% { opacity: 1; transform: scaleX(1) scaleY(1); }
+  35% { opacity: 1; transform: scaleX(1.06) scaleY(1.18); filter: brightness(1.6); }
+  100% { opacity: 0; transform: scaleX(1.18) scaleY(0.35); filter: brightness(2) blur(6px); }
+}
+
+@keyframes glbArcSweepLeft {
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  30% { transform: translateX(-10px) scale(1.06); opacity: 1; }
+  100% { transform: translateX(-78px) scale(1.25); opacity: 0; }
+}
+
+@keyframes glbArcSweepRight {
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  30% { transform: translateX(10px) scale(1.06); opacity: 1; }
+  100% { transform: translateX(78px) scale(1.25); opacity: 0; }
+}
+
+@keyframes glbAuraDissipate {
+  0% { transform: scale(1); opacity: 0.9; }
+  40% { transform: scale(1.38); opacity: 1; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+@keyframes glbSparklesDissolve {
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 1; transform: scale(1.16); }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+
+@keyframes glbRingExpandOuter {
+  0% { transform: scale(0.45); opacity: 0; stroke-width: 5px; }
+  18% { opacity: 0.95; }
+  100% { transform: scale(2.85); opacity: 0; stroke-width: 0.4px; }
+}
+
+@keyframes glbRingExpandInner {
+  0% { transform: scale(0.32); opacity: 0; stroke-width: 3.5px; }
+  22% { opacity: 0.85; }
+  100% { transform: scale(2.25); opacity: 0; stroke-width: 0.5px; }
+}
+
+@keyframes glbRingExpandSoft {
+  0% { transform: scale(0.5); opacity: 0; }
+  25% { opacity: 0.72; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes glbCoreFlashPulse {
+  0% { transform: scale(0.25); opacity: 0; }
+  30% { transform: scale(1.15); opacity: 0.95; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes glbPrismRaysExpand {
+  0% { transform: scale(0.35) rotate(0deg); opacity: 0; }
+  28% { transform: scale(1.05) rotate(12deg); opacity: 0.82; }
+  100% { transform: scale(1.9) rotate(28deg); opacity: 0; }
+}
+
+@keyframes glbParticleBurstOut {
+  0% { transform: translate(0px, 0px) scale(0.2) rotate(0deg); opacity: 0; }
+  18% { opacity: 1; }
+  72% { opacity: 0.85; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(var(--sc)) rotate(var(--rot)); opacity: 0; }
+}
+
+.glb-svg.glb-is-unlocking .glb-shackle-group {
+  animation: glbShacklePopOpen 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-keyhole-group {
+  animation: glbKeyholeIlluminate 0.65s ease-out forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-emblem-group {
+  animation: glbEmblemFadeAway 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-beam-group {
+  transform-origin: 450px 150px;
+  animation: glbBeamFadeAway 1.0s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-arcs-left {
+  transform-origin: 280px 155px;
+  animation: glbArcSweepLeft 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-arcs-right {
+  transform-origin: 620px 155px;
+  animation: glbArcSweepRight 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-aura-group {
+  animation: glbAuraDissipate 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-dust-layer,
+.glb-svg.glb-is-unlocking .glb-sparkles-group {
+  transform-origin: 450px 150px;
+  animation: glbSparklesDissolve 0.9s ease-out 0.18s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-fx-ring-outer {
+  transform-origin: 450px 150px;
+  animation: glbRingExpandOuter 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-fx-ring-inner {
+  transform-origin: 450px 150px;
+  animation: glbRingExpandInner 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-fx-ring-soft {
+  transform-origin: 450px 150px;
+  animation: glbRingExpandSoft 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-fx-core-flash {
+  transform-origin: 450px 150px;
+  animation: glbCoreFlashPulse 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+}
+
+.glb-svg.glb-is-unlocking .glb-fx-prism-rays {
+  transform-origin: 450px 150px;
+  animation: glbPrismRaysExpand 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+}
+
+.glb-burst-particle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glbParticleBurstOut var(--dur) cubic-bezier(0.16, 1, 0.3, 1) var(--delay) forwards;
+}

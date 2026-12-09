@@ -106,6 +106,37 @@ const FeedCapsuleCard: React.FC<Props> = ({
   }, [initialCapsule]);
 
   const isOwner = Boolean(user && user.id === capsule.userId);
+  const [isRevealed, setIsRevealed] = useState<boolean>(true);
+  const [isUnlockingAnim, setIsUnlockingAnim] = useState(false);
+
+  useEffect(() => {
+    if (!isOwner) {
+      setIsRevealed(true);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem("mc_revealed_capsules");
+      const revealedIds: string[] = raw ? JSON.parse(raw) : [];
+      setIsRevealed(revealedIds.includes(capsule.id));
+    } catch {
+      setIsRevealed(true);
+    }
+  }, [capsule.id, isOwner]);
+
+  const handleRevealComplete = () => {
+    setIsUnlockingAnim(false);
+    setIsRevealed(true);
+    try {
+      const raw = localStorage.getItem("mc_revealed_capsules");
+      const revealedIds: string[] = raw ? JSON.parse(raw) : [];
+      if (!revealedIds.includes(capsule.id)) {
+        revealedIds.push(capsule.id);
+        localStorage.setItem("mc_revealed_capsules", JSON.stringify(revealedIds));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [countdown, setCountdown] = useState(() =>
     formatCountdown(capsule.unlockAt)
   );
@@ -515,8 +546,10 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 alt={capsule.title}
                 loading="lazy"
                 decoding="async"
-                className={`w-full h-full object-cover object-center transition-all duration-300 ${
-                  isLocked ? "blur-[4px] scale-[1.03]" : ""
+                className={`w-full h-full object-cover object-center transition-all duration-700 ${
+                  isLocked || (isOwner && !isRevealed && !isUnlockingAnim)
+                    ? "blur-[4px] scale-[1.03]"
+                    : ""
                 }`}
               />
             ) : (
@@ -530,17 +563,39 @@ const FeedCapsuleCard: React.FC<Props> = ({
             )}
           </Link>
 
-          {/* C. Capsule Lock Effect Overlay (Responsive Animated SVG Glowing Purple Lock Badge) */}
-          {isLocked && (
-            <Link
-              href={`/capsule/${capsule.id}`}
-              className="absolute inset-0 z-10 bg-gradient-to-b from-[#1e103c]/25 via-[#7657E8]/20 to-[#1e103c]/35 backdrop-blur-[4px] flex flex-col items-center justify-center overflow-hidden"
-            >
-              <GlowingLockBadge className="w-full max-w-full" />
-              <span className="mt-1 sm:mt-2 px-3.5 py-1 rounded-full bg-[#111827]/45 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-white tracking-wide">
-                This memory is still locked
-              </span>
-            </Link>
+          {/* C. Capsule Lock Effect Overlay (Locked OR Owner Ready-to-Unlock with Cinematic Effect) */}
+          {(isLocked || (isOwner && !isRevealed)) && (
+            isLocked ? (
+              <Link
+                href={`/capsule/${capsule.id}`}
+                className="absolute inset-0 z-10 bg-gradient-to-b from-[#1e103c]/25 via-[#7657E8]/20 to-[#1e103c]/35 backdrop-blur-[4px] flex flex-col items-center justify-center overflow-hidden"
+              >
+                <GlowingLockBadge className="w-full max-w-full" />
+                <span className="mt-1 sm:mt-2 px-3.5 py-1 rounded-full bg-[#111827]/45 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-white tracking-wide">
+                  This memory is still locked
+                </span>
+              </Link>
+            ) : (
+              <div
+                className={`absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden transition-all duration-700 ${
+                  isUnlockingAnim
+                    ? "bg-transparent backdrop-blur-0 pointer-events-none"
+                    : "bg-gradient-to-b from-[#1e103c]/20 via-[#7657E8]/20 to-[#1e103c]/30 backdrop-blur-[4px]"
+                }`}
+              >
+                <GlowingLockBadge
+                  className="w-full max-w-full"
+                  canUnlock={true}
+                  onUnlockStart={() => setIsUnlockingAnim(true)}
+                  onUnlockComplete={handleRevealComplete}
+                />
+                {!isUnlockingAnim && (
+                  <span className="mt-1 sm:mt-2 px-3.5 py-1 rounded-full bg-[#7657E8]/90 backdrop-blur-md border border-white/30 text-[11px] sm:text-xs font-semibold text-white tracking-wide shadow-[0_0_20px_rgba(118,87,232,0.6)] pointer-events-none animate-pulse">
+                    Tap to unlock your memory
+                  </span>
+                )}
+              </div>
+            )
           )}
 
           {/* Carousel Prev / Next Arrows */}
