@@ -162,6 +162,17 @@ npm run dev
 
 ---
 
+## 👩‍💻 ผู้พัฒนาและช่องทางติดต่อ (Author & Contact)
+
+**นวพร อินธิแสง (Nawapawn Inthisang)**
+
+- **GitHub:** [github.com/nawapawn/time-capsule-app-v1](https://github.com/nawapawn/time-capsule-app-v1)
+- **Facebook:** [นวพร อินธิแสง](https://www.facebook.com/nawapawn.inthisang?locale=th_TH)
+- **Instagram:** [@chominnn](https://www.instagram.com/chominnn/)
+- **โทร:** [099-174-7968](tel:0991747968)
+
+---
+
 <div align="center">
   <p>พัฒนาด้วย 💜 โดยใช้ Next.js, Tailwind CSS, Google OAuth และ Cloudflare D1</p>
 </div>

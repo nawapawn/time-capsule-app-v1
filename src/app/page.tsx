@@ -780,19 +780,57 @@ export default function ProductLandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-gray-100 dark:border-neutral-800 py-10 px-4 sm:px-6 bg-white dark:bg-neutral-950">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-neutral-400">
-          <div className="flex items-center gap-2">
-            <Image
-              src="/export-removebg-preview.png"
-              alt="Memory Capsule"
-              width={24}
-              height={24}
-            />
-            <span className="font-semibold text-gray-800 dark:text-neutral-200">
-              Memory Capsule
-            </span>
+        <div className="max-w-6xl mx-auto flex flex-col gap-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-neutral-400">
+            <div className="flex items-center gap-2">
+              <Image
+                src="/export-removebg-preview.png"
+                alt="Memory Capsule"
+                width={24}
+                height={24}
+              />
+              <span className="font-semibold text-gray-800 dark:text-neutral-200">
+                Memory Capsule
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-medium">
+              <a
+                href="https://github.com/nawapawn/time-capsule-app-v1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#7657E8] transition"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://www.facebook.com/nawapawn.inthisang?locale=th_TH"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#7657E8] transition"
+              >
+                Facebook: นวพร อินธิแสง
+              </a>
+              <a
+                href="https://www.instagram.com/chominnn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#7657E8] transition"
+              >
+                IG: @chominnn
+              </a>
+              <a
+                href="tel:0991747968"
+                className="hover:text-[#7657E8] transition"
+              >
+                Tel: 099-174-7968
+              </a>
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} Memory Capsule. Built with Next.js & Cloudflare D1.</p>
+
+          <p className="text-center sm:text-left text-xs text-gray-400 dark:text-neutral-500">
+            © {new Date().getFullYear()} Memory Capsule · Developed by นวพร อินธิแสง. Built with Next.js &amp; Cloudflare D1.
+          </p>
         </div>
       </footer>
     </div>
