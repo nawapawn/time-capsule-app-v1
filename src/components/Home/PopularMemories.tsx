@@ -1,6 +1,6 @@
 // PopularMemories component สำหรับแสดง popular capsules ในหน้า home
 "use client";
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import FeedCapsuleCard from "./FeedCapsuleCard";
 import { CapsuleType } from "@/utils/capsuleUtils";
 import { motion } from "framer-motion";
@@ -17,6 +17,31 @@ const PopularMemories: React.FC<PopularMemoriesProps> = ({
   onBookmark,
   onShare,
 }) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const maxScrollLeft = el.scrollWidth - el.clientWidth;
+      if (maxScrollLeft <= 0) return;
+
+      const scrollingRight = e.deltaY > 0;
+      const atStart = el.scrollLeft <= 1;
+      const atEnd = el.scrollLeft >= maxScrollLeft - 1;
+
+      if ((scrollingRight && !atEnd) || (!scrollingRight && !atStart)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY * 1.15;
+      }
+    };
+
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, []);
+
   return (
     <section className="w-full px-2 sm:px-4 md:px-6">
       {/* Title */}
@@ -24,8 +49,11 @@ const PopularMemories: React.FC<PopularMemoriesProps> = ({
         Popular Memories
       </h2>
 
-      {/* Horizontal scroll container */}
-      <div className="flex gap-4 sm:gap-6 py-3 sm:py-4 overflow-x-auto scrollbar-hide">
+      {/* Horizontal scroll container (hover + mouse wheel scrolls left/right) */}
+      <div
+        ref={scrollRef}
+        className="flex gap-4 sm:gap-6 py-3 sm:py-4 overflow-x-auto scrollbar-hide"
+      >
         {popularCapsules.map((c, index) => (
           <motion.div
             key={c.id}
