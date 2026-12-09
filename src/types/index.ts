@@ -15,11 +15,32 @@ export const moodOptions: MoodOption[] = [
   { name: "Tired", emoji: "😴", color: "text-gray-700 bg-gray-100" },
 ];
 
-export function getMoodByName(name: string): MoodOption {
-  return (
-    moodOptions.find((m) => m.name.toLowerCase() === name.toLowerCase()) ||
-    moodOptions[0]
+export function getMoodByName(raw: string): MoodOption {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return moodOptions[0];
+
+  const preset = moodOptions.find(
+    (m) => m.name.toLowerCase() === trimmed.toLowerCase()
   );
+  if (preset) return preset;
+
+  // Custom mood format: "<emoji>|<label>" or plain custom label
+  if (trimmed.includes("|")) {
+    const [emojiPart, ...nameParts] = trimmed.split("|");
+    const name = nameParts.join("|").trim() || "Custom";
+    const emoji = emojiPart.trim() || "✨";
+    return {
+      name,
+      emoji,
+      color: "text-[#7657E8] bg-[#F1EDFF]",
+    };
+  }
+
+  return {
+    name: trimmed,
+    emoji: "✨",
+    color: "text-[#7657E8] bg-[#F1EDFF]",
+  };
 }
 
 export interface UserProfile {

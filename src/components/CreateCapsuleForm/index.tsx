@@ -93,6 +93,8 @@ const IMAGE_SIZE_OPTIONS: { value: ImageSizeOption; label: string }[] = [
   { value: "9:16", label: "9:16" },
 ];
 
+const QUICK_CUSTOM_EMOJIS = ["✨", "🥹", "💜", "🔥", "🌿", "🎉", "🌙", "☕"];
+
 export default function CreateCapsuleForm({
   editCapsuleId,
   onCreate,
@@ -105,6 +107,9 @@ export default function CreateCapsuleForm({
   const [loadingInitial, setLoadingInitial] = useState(isEditMode);
   const [isPrivate, setIsPrivate] = useState(true);
   const [mood, setMood] = useState<string>(moodOptions[0].name);
+  const [isCustomMood, setIsCustomMood] = useState(false);
+  const [customEmoji, setCustomEmoji] = useState("✨");
+  const [customMoodText, setCustomMoodText] = useState("");
   const [unlockDate, setUnlockDate] = useState<Date>(() =>
     getDefaultUnlockDate()
   );
@@ -137,7 +142,17 @@ export default function CreateCapsuleForm({
         const c = json.capsule;
         reset({ title: c.title, content: c.content || "" });
         setIsPrivate(c.visibility === "private");
-        setMood(c.mood?.name || moodOptions[0].name);
+        const matchedPreset = moodOptions.find(
+          (m) => m.name.toLowerCase() === (c.mood?.name || "").toLowerCase()
+        );
+        if (matchedPreset) {
+          setIsCustomMood(false);
+          setMood(matchedPreset.name);
+        } else if (c.mood?.name) {
+          setIsCustomMood(true);
+          setCustomEmoji(c.mood.emoji || "✨");
+          setCustomMoodText(c.mood.name);
+        }
         setUnlockDate(new Date(c.unlockAt));
         setImages(c.images || []);
         setImageSize(c.imageSize || "1:1");
@@ -274,10 +289,15 @@ export default function CreateCapsuleForm({
     setDateError(undefined);
     setIsLoading(true);
     try {
+      const resolvedMood =
+        isCustomMood && customMoodText.trim()
+          ? `${customEmoji.trim() || "✨"}|${customMoodText.trim().slice(0, 24)}`
+          : mood;
+
       const payload = {
         title: data.title,
         content: data.content,
-        mood,
+        mood: resolvedMood,
         visibility: isPrivate ? "private" : "public",
         unlockAt: unlockDate.toISOString(),
         imageUrls: images,
@@ -445,19 +465,22 @@ export default function CreateCapsuleForm({
               {/* 3. Privacy Settings (Compact Dropdown) */}
               <PrivacyDropdown isPrivate={isPrivate} onChange={setIsPrivate} />
 
-              {/* 4. Mood Selector */}
+              {/* 4. Mood Selector + Custom Mood */}
               <div>
                 <label className="block text-sm font-semibold text-[#111827] mb-1.5">
                   Mood
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {moodOptions.map((m) => {
-                    const selected = mood === m.name;
+                    const selected = !isCustomMood && mood === m.name;
                     return (
                       <button
                         key={m.name}
                         type="button"
-                        onClick={() => setMood(m.name)}
+                        onClick={() => {
+                          setIsCustomMood(false);
+                          setMood(m.name);
+                        }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
                           selected
                             ? "border-[#7657E8] bg-[#F1EDFF] text-[#7657E8]"
@@ -468,7 +491,58 @@ export default function CreateCapsuleForm({
                       </button>
                     );
                   })}
+
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomMood(true)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                      isCustomMood
+                        ? "border-[#7657E8] bg-[#F1EDFF] text-[#7657E8]"
+                        : "border-dashed border-[#C9BDF5] bg-[#FAFAFD] text-[#7657E8] hover:bg-[#F1EDFF]/60"
+                    }`}
+                  >
+                    + Custom
+                  </button>
                 </div>
+
+                {isCustomMood && (
+                  <div className="mt-3 p-3 rounded-xl bg-[#FAFAFD] border border-[#E9E7F2] space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={customEmoji}
+                        onChange={(e) => setCustomEmoji(e.target.value.slice(0, 4))}
+                        aria-label="Custom mood emoji"
+                        placeholder="✨"
+                        className="w-12 text-center py-2 rounded-xl border border-[#E9E7F2] bg-[#FFFFFF] text-base focus:outline-none focus:border-[#7657E8]"
+                      />
+                      <input
+                        type="text"
+                        value={customMoodText}
+                        onChange={(e) => setCustomMoodText(e.target.value.slice(0, 24))}
+                        placeholder="Type your mood (e.g., Nostalgic, คิดถึง)..."
+                        className="flex-1 px-3 py-2 rounded-xl border border-[#E9E7F2] bg-[#FFFFFF] text-xs sm:text-sm text-[#111827] placeholder-[#B8B6C5] focus:outline-none focus:border-[#7657E8]"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[11px] text-[#6B7280] mr-1">Quick emoji:</span>
+                      {QUICK_CUSTOM_EMOJIS.map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => setCustomEmoji(em)}
+                          className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition ${
+                            customEmoji === em
+                              ? "bg-[#F1EDFF] ring-1 ring-[#7657E8]"
+                              : "hover:bg-[#F1EDFF]/60"
+                          }`}
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* 5. Unlock Date & Time */}
