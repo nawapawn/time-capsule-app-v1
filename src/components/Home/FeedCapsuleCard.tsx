@@ -330,7 +330,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
               alt={capsule.title}
               loading="lazy"
               decoding="async"
-              className={`w-full h-full object-cover ${isLocked ? "blur-[3px] scale-105" : ""}`}
+              className={`w-full h-full object-cover ${isLocked ? "blur-[20px] scale-[1.14] brightness-90" : ""}`}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[#7657E8]/40">
@@ -548,7 +548,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 decoding="async"
                 className={`w-full h-full object-cover object-center transition-all duration-700 ${
                   isLocked || (isOwner && !isRevealed && !isUnlockingAnim)
-                    ? "blur-[4px] scale-[1.03]"
+                    ? "blur-[24px] scale-[1.14] brightness-90"
                     : ""
                 }`}
               />
@@ -568,7 +568,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
             isLocked ? (
               <Link
                 href={`/capsule/${capsule.id}`}
-                className="absolute inset-0 z-10 bg-gradient-to-b from-[#1e103c]/25 via-[#7657E8]/20 to-[#1e103c]/35 backdrop-blur-[4px] flex flex-col items-center justify-center overflow-hidden"
+                className="absolute inset-0 z-10 bg-gradient-to-b from-[#1e103c]/40 via-[#7657E8]/30 to-[#1e103c]/50 backdrop-blur-[12px] flex flex-col items-center justify-center overflow-hidden"
               >
                 <GlowingLockBadge className="w-full max-w-full" />
                 <span className="mt-1 sm:mt-2 px-3.5 py-1 rounded-full bg-[#111827]/45 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-white tracking-wide">
@@ -580,7 +580,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 className={`absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden transition-all duration-700 ${
                   isUnlockingAnim
                     ? "bg-transparent backdrop-blur-0 pointer-events-none"
-                    : "bg-gradient-to-b from-[#1e103c]/20 via-[#7657E8]/20 to-[#1e103c]/30 backdrop-blur-[4px]"
+                    : "bg-gradient-to-b from-[#1e103c]/35 via-[#7657E8]/30 to-[#1e103c]/45 backdrop-blur-[12px]"
                 }`}
               >
                 <GlowingLockBadge
