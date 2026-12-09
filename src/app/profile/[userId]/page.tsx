@@ -9,6 +9,7 @@ import type { Capsule } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import FeedCapsuleCard from "@/components/Home/FeedCapsuleCard";
+import MoodInsightsCard from "@/components/MoodInsightsCard";
 
 interface PublicProfile {
   id: string;
@@ -211,6 +212,9 @@ export default function PublicProfilePage() {
             </div>
           </div>
         </section>
+
+        {/* Memory Wrapped / Mood Insights */}
+        <MoodInsightsCard capsules={capsules} />
 
         {/* Public Capsules */}
         <section className="space-y-4">

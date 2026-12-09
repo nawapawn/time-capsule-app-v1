@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useState, useMemo, useRef, useEffect } from "react";
+import { playUnlockChime } from "@/utils/unlockSound";
 
 /**
  * Generates a mathematically smooth 12-lobe scalloped seal path centered at (450, 150).
@@ -167,6 +168,7 @@ export default function GlowingLockBadge({
       e.stopPropagation();
     }
     setUnlockState("unlocking");
+    playUnlockChime();
     onUnlockStart?.();
 
     timerRef.current = setTimeout(() => {

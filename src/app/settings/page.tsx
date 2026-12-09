@@ -15,12 +15,19 @@ import {
   Check,
   Settings as SettingsIcon,
   ChevronRight,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import type { ImageSizeOption } from "@/types";
+import {
+  isUnlockSoundEnabled,
+  setUnlockSoundEnabled,
+  playUnlockChime,
+} from "@/utils/unlockSound";
 
 const SETTINGS_STORAGE_KEY = "mc_settings";
 
@@ -40,8 +47,10 @@ export default function SettingsPage() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   useEffect(() => {
+    setSoundEnabled(isUnlockSoundEnabled());
     try {
       const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (raw) {
@@ -201,6 +210,55 @@ export default function SettingsPage() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Unlock Sound Effects */}
+          <div className="pt-4 border-t border-[#F3F2F8] dark:border-neutral-800 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {soundEnabled ? (
+                <Volume2 className="w-4 h-4 text-[#7657E8] shrink-0" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-[#6B7280] shrink-0" />
+              )}
+              <div>
+                <p className="text-sm font-semibold text-[#111827] dark:text-white">
+                  Unlock Sound Effects
+                </p>
+                <p className="text-xs text-[#6B7280] dark:text-neutral-400">
+                  Play a soft chime when unsealing a memory capsule
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => playUnlockChime(true)}
+                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#7657E8] bg-[#F1EDFF] dark:bg-violet-950/60 dark:text-violet-300 hover:opacity-90 transition cursor-pointer"
+              >
+                Test
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={soundEnabled}
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  setUnlockSoundEnabled(next);
+                  if (next) playUnlockChime(true);
+                  toast.success(next ? "Unlock sound enabled" : "Unlock sound muted");
+                }}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                  soundEnabled ? "bg-[#7657E8]" : "bg-gray-300 dark:bg-neutral-700"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    soundEnabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
             </div>
           </div>
         </section>

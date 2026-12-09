@@ -23,6 +23,7 @@ import Avatar from "@/components/Avatar";
 import CapsuleCard from "@/components/CapsuleCard";
 import CreateCapsuleForm from "@/components/CreateCapsuleForm";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import MoodInsightsCard from "@/components/MoodInsightsCard";
 import { useAuth } from "@/context/AuthContext";
 import { formatCountdown, formatViews } from "@/utils/capsuleUtils";
 import type { Capsule } from "@/types";
@@ -459,6 +460,13 @@ export default function ProfilePage() {
             </div>
           )}
         </section>
+
+        {/* Memory Wrapped / Mood Insights */}
+        {capsules.length > 0 && (
+          <div className="mt-8">
+            <MoodInsightsCard capsules={capsules} />
+          </div>
+        )}
 
         {/* My Capsules List */}
         <section className="mt-10">

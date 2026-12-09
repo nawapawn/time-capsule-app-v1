@@ -34,6 +34,7 @@ import ConfirmationModal from "../ConfirmationModal";
 import TranslateButton from "../TranslateButton";
 import GlowingLockBadge from "../GlowingLockBadge";
 import CommentSection from "../Comments/CommentSection";
+import ConfettiBurst from "../ConfettiBurst";
 
 interface Props {
   capsule: Capsule;
@@ -108,6 +109,7 @@ const FeedCapsuleCard: React.FC<Props> = ({
   const isOwner = Boolean(user && user.id === capsule.userId);
   const [isRevealed, setIsRevealed] = useState<boolean>(true);
   const [isUnlockingAnim, setIsUnlockingAnim] = useState(false);
+  const [showUnlockConfetti, setShowUnlockConfetti] = useState(false);
 
   useEffect(() => {
     if (!isOwner) {
@@ -589,9 +591,14 @@ const FeedCapsuleCard: React.FC<Props> = ({
                 <GlowingLockBadge
                   className="w-full max-w-full"
                   canUnlock={true}
-                  onUnlockStart={() => setIsUnlockingAnim(true)}
+                  onUnlockStart={() => {
+                    setIsUnlockingAnim(true);
+                    setShowUnlockConfetti(true);
+                    setTimeout(() => setShowUnlockConfetti(false), 2600);
+                  }}
                   onUnlockComplete={handleRevealComplete}
                 />
+                <ConfettiBurst active={showUnlockConfetti} />
                 {!isUnlockingAnim && (
                   <span className="mt-1 sm:mt-2 px-3.5 py-1 rounded-full bg-[#7657E8]/90 backdrop-blur-md border border-white/30 text-[11px] sm:text-xs font-semibold text-white tracking-wide shadow-[0_0_20px_rgba(118,87,232,0.6)] pointer-events-none animate-pulse">
                     Tap to unlock your memory
