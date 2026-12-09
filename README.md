@@ -120,15 +120,16 @@
 
 | เส้นทาง URL | หน้าที่ |
 | :--- | :--- |
-| `/` | หน้า Homepage แนะนำผลิตภัณฑ์ & คู่มือสอนการใช้งาน 5 ขั้นตอน |
+| `/` | หน้า Homepage แนะนำผลิตภัณฑ์ & คู่มือสอนการใช้งาน 6 ขั้นตอน |
 | `/login` | หน้าเข้าสู่ระบบด้วยบัญชี Google |
 | `/feed` | หน้าฟีดชุมชน, Popular Memories และตัวกรอง (`/home` จะ Redirect มาที่นี่) |
 | `/search` | หน้าค้นหาแคปซูลแบบเรียลไทม์จาก Cloudflare D1 |
 | `/saved` | หน้าแคปซูลที่บันทึกไว้ (Bookmarks) |
-| `/profile` | หน้าโปรไฟล์ แดชบอร์ดสถิติ และ Time-Warp Timeline |
+| `/profile` | หน้าโปรไฟล์ แดชบอร์ดสถิติ, Memory Wrapped · Mood Insights และ Time-Warp Timeline |
+| `/profile/[userId]` | หน้าโปรไฟล์สาธารณะของผู้อื่น แสดงสถิติ Mood Insights และแคปซูลสาธารณะ |
 | `/profile/edit` | หน้าแก้ไขโปรไฟล์พร้อมตัวเลื่อนครอปรูปวงกลม |
-| `/settings` | หน้าตั้งค่าธีม, ค่าเริ่มต้นแคปซูล (Privacy/Ratio) และล้างแคช |
-| `/capsule/[id]` | หน้ารายละเอียดแคปซูลเดี่ยว พร้อม Confetti Reveal, ไลก์ และคอมเมนต์ |
+| `/settings` | หน้าตั้งค่าธีม, ค่าเริ่มต้นแคปซูล (Privacy/Ratio), เสียงปลดล็อก และล้างแคช |
+| `/capsule/[id]` | หน้ารายละเอียดแคปซูลเดี่ยว พร้อม Cinematic SVG Unlock, Confetti, ไลก์ และ Nested Comments |
 
 ---
 
