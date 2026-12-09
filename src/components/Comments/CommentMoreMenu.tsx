@@ -34,7 +34,8 @@ export default function CommentMoreMenu({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Comment options"
-        className="p-0.5 rounded-full text-[#8A8A94] hover:text-[#111827] dark:hover:text-white transition-colors opacity-80 sm:opacity-0 sm:group-hover/comment:opacity-100 focus:opacity-100 cursor-pointer"
+        title="Delete comment"
+        className="p-0.5 rounded-full text-[#8A8A94] hover:text-[#111827] dark:hover:text-white transition-colors opacity-80 hover:opacity-100 cursor-pointer"
       >
         <MoreHorizontal className="w-3.5 h-3.5" />
       </button>
