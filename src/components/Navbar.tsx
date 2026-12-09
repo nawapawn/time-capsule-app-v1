@@ -232,7 +232,9 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
               </span>
             )}
           </button>
-          {user && <ProfileAvatar src={user.avatarUrl} size={28} />}
+          {user && pathname !== "/profile" && (
+            <ProfileAvatar src={user.avatarUrl} size={28} />
+          )}
         </div>
 
         {/* Mobile Center Logo */}
@@ -265,14 +267,16 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
                   </span>
                 )}
               </button>
-              <Link href="/profile" title={user.name} className="shrink-0">
-                <ProfileAvatar
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  size={38}
-                  className="hover:ring-2 hover:ring-violet-400 transition"
-                />
-              </Link>
+              {pathname !== "/profile" && (
+                <Link href="/profile" title={user.name} className="shrink-0">
+                  <ProfileAvatar
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    size={38}
+                    className="hover:ring-2 hover:ring-violet-400 transition"
+                  />
+                </Link>
+              )}
             </>
           ) : (
             <Link
