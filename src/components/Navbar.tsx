@@ -154,8 +154,8 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
     flex flex-col items-center justify-center p-2.5 rounded-full min-w-[44px] min-h-[44px]
     ${
       pathname === href
-        ? "text-[#7657E8] bg-[#F1EDFF] dark:bg-violet-950/60 dark:text-violet-300"
-        : "text-gray-500 hover:bg-gray-100 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+        ? "text-[var(--nav-accent)] bg-[var(--nav-accent-bg)]"
+        : "text-[var(--nav-icon)] hover:bg-[var(--nav-icon-hover-bg)] hover:text-[var(--nav-icon-hover)]"
     }
     transition-all duration-150 ease-in-out
   `;
@@ -166,7 +166,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   `;
 
   const headerButtonClass =
-    "p-2 rounded-full transition-colors duration-150 text-gray-500 hover:bg-gray-100 hover:text-black relative";
+    "p-2 rounded-full transition-colors duration-150 text-[var(--nav-icon)] hover:bg-[var(--nav-icon-hover-bg)] hover:text-[var(--nav-icon-hover)] relative";
 
   const handleCreateClick = () => {
     if (!user) {
@@ -179,7 +179,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
   return (
     <>
       {/* Top Header */}
-      <header className="fixed top-0 left-0 w-full h-14 z-40 flex items-center justify-between px-4 md:px-6 bg-white/70 backdrop-blur-md md:bg-transparent md:backdrop-blur-none md:pointer-events-none">
+      <header className="fixed top-0 left-0 w-full h-14 z-40 flex items-center justify-between px-4 md:px-6 bg-[var(--nav-top-bg)] border-b border-[var(--nav-border)] backdrop-blur-md md:bg-transparent md:border-b-0 md:backdrop-blur-none md:pointer-events-none transition-colors duration-200">
         {/* Mobile Left */}
         <div className="md:hidden flex items-center gap-2">
           <button
@@ -243,7 +243,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-900 text-white text-sm font-medium hover:bg-black transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-medium hover:bg-black dark:hover:bg-neutral-200 transition"
             >
               <LogIn className="w-4 h-4" />
               Sign In
@@ -264,7 +264,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
       </header>
 
       {/* Desktop Left Sidebar */}
-      <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-40 border-r border-gray-100 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md">
+      <nav className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-[72px] z-40 border-r border-[var(--nav-border)] bg-[var(--nav-sidebar-bg)] backdrop-blur-md transition-colors duration-200">
         <div className="pt-4 pb-8 flex justify-center items-center">
           <BrandLogo />
         </div>
@@ -325,10 +325,10 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
         </div>
       </nav>
 
-      {/* Mobile Bottom Nav (5 items, emphasized purple Create button, safe-area support) */}
+      {/* Mobile Bottom Nav (5 items, balanced purple Create button, safe-area support) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 w-full z-40 md:hidden bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-[#E9E7F2] dark:border-neutral-800 pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 left-0 w-full z-40 md:hidden bg-[var(--nav-bottom-bg)] backdrop-blur-md border-t border-[var(--nav-border)] pb-[env(safe-area-inset-bottom)] transition-colors duration-200"
       >
         <div className="flex justify-around items-center h-16 max-w-lg mx-auto px-2">
           {navItems.map((item) => {
@@ -338,10 +338,10 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
                 key={item.name}
                 type="button"
                 onClick={handleCreateClick}
-                className="w-11 h-11 rounded-full bg-[#7657E8] hover:bg-[#6546D6] active:scale-95 text-white flex items-center justify-center shadow-md shadow-violet-500/30 transition"
+                className="w-10 h-10 rounded-full bg-[#7657E8] hover:bg-[#6546D6] dark:bg-[#7657E8]/90 dark:hover:bg-[#7657E8] active:scale-95 text-white flex items-center justify-center shadow-sm shadow-violet-500/20 dark:shadow-black/40 ring-1 ring-black/5 dark:ring-white/10 transition"
                 aria-label="Create Capsule"
               >
-                <IconComponent className="w-6 h-6" />
+                <IconComponent className="w-5 h-5" />
               </button>
             ) : (
               <Link
@@ -407,7 +407,7 @@ const Navbar = ({ onOpenCreateCapsule }: NavbarProps) => {
                 onClick={() => setMenuOpen(false)}
                 className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                   pathname === link.href
-                    ? "bg-[#F1EDFF] text-[#7657E8] font-semibold"
+                    ? "bg-[var(--nav-accent-bg)] text-[var(--nav-accent)] font-semibold"
                     : "text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-900"
                 }`}
               >

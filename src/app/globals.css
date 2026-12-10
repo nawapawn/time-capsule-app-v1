@@ -7,11 +7,33 @@
  --foreground: #171717;
  --font-sans: Arial, Helvetica, sans-serif;
  --font-mono: monospace;
+ --nav-top-bg: rgba(255, 255, 255, 0.85);
+ --nav-bottom-bg: rgba(255, 255, 255, 0.95);
+ --nav-sidebar-bg: rgba(255, 255, 255, 0.85);
+ --nav-border: rgba(233, 231, 242, 0.9);
+ --nav-icon: #6b7280;
+ --nav-icon-hover: #111827;
+ --nav-icon-hover-bg: #f3f4f6;
+ --nav-accent: #7657e8;
+ --nav-accent-bg: #f1edff;
+ --nav-avatar-bg: #f3f4f6;
+ --nav-avatar-border: #e5e7eb;
 }
 
 .dark {
  --background: #0a0a0a;
  --foreground: #f5f5f5;
+ --nav-top-bg: rgba(17, 17, 17, 0.92);
+ --nav-bottom-bg: rgba(10, 10, 10, 0.95);
+ --nav-sidebar-bg: rgba(17, 17, 17, 0.92);
+ --nav-border: rgba(255, 255, 255, 0.08);
+ --nav-icon: #a1a1aa;
+ --nav-icon-hover: #ffffff;
+ --nav-icon-hover-bg: #27272a;
+ --nav-accent: #9d84ff;
+ --nav-accent-bg: rgba(118, 87, 232, 0.18);
+ --nav-avatar-bg: #27272a;
+ --nav-avatar-border: rgba(255, 255, 255, 0.12);
 }
 
 /* Body */

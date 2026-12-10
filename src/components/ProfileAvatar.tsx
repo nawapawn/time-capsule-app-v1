@@ -35,7 +35,7 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
       width={size}
       height={size}
       style={{ width: size, height: size }}
-      className={`rounded-full border border-gray-200 dark:border-neutral-700 object-cover object-center shrink-0 select-none ${className}`}
+      className={`rounded-full border border-[var(--nav-avatar-border)] bg-[var(--nav-avatar-bg)] object-cover object-center shrink-0 select-none ${className}`}
       onError={() => setImgError(true)}
     />
   );
